@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ Thống Trắc Nghiệm Hóa Học 12 - Polymer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .option-card {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .option-card:hover:not(.locked) {
+      transform: translateY(-1px);
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight text-slate-900">Hóa Học 12 • Polymer</h1>
+          <p class="text-xs text-slate-500 font-medium" id="headerBankBadge">Đang tải ngân hàng...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="goHome()" id="btnNavHome" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+          Trang chủ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- VIEW: HOME -->
+    <section id="viewHome" class="fade-in space-y-8">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white p-6 sm:p-10 shadow-xl shadow-indigo-200">
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold tracking-wide uppercase mb-4">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Tự động nhận diện: <span id="heroTotalCount">0</span> câu hỏi từ PDF
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-3">
+            Luyện Tập & Thi Trắc Nghiệm Thông Minh
+          </h2>
+          <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+            Dữ liệu trích xuất trực tiếp từ tài liệu <strong class="text-white">Hoá.pdf</strong> (Câu 41–92) và <strong class="text-white">HOÁ 4.pdf</strong> (Đề 104, 18 câu trắc nghiệm kèm lời giải). Hệ thống hỗ trợ chia đề linh hoạt 45 / 90 câu và 5 chế độ làm bài độc lập.
+          </p>
+        </div>
+        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+      </div>
+
+      <!-- Category Summary Pills -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm font-bold text-slate-800">Phân bố dạng câu hỏi trong ngân hàng</h3>
+          <span class="text-xs font-medium text-slate-500">Dùng cho chế độ cân bằng 30 câu</span>
+        </div>
+        <div id="categorySummaryBar" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- 5 Modes Grid -->
+      <div>
+        <h3 class="text-lg font-bold text-slate-900 mb-4">Chọn chế độ làm bài</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="modesGrid">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: PART SELECTOR (Mode 1 & Mode 2) -->
+    <section id="viewParts" class="hidden fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <button onclick="goHome()" class="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-indigo-600 mb-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Quay lại trang chủ
+          </button>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900" id="partsModeTitle">CHỌN PHẦN LÀM BÀI</h2>
+          <p class="text-sm text-slate-500 mt-1" id="partsModeSubtitle">Chọn phạm vi câu hỏi cần thực hiện.</p>
+        </div>
+
+        <!-- Chunk size switcher (45 vs 90) -->
+        <div class="flex flex-col items-start sm:items-end gap-2">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Cách chia phần</span>
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200">
+            <button id="btnSplit45" onclick="setChunkSize(45)" class="px-4 py-2 text-sm font-semibold rounded-lg transition">
+              45 câu / phần
+            </button>
+            <button id="btnSplit90" onclick="setChunkSize(90)" class="px-4 py-2 text-sm font-semibold rounded-lg transition">
+              90 câu / phần
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shuffle options toggle for this mode -->
+      <div class="flex items-center justify-between bg-indigo-50/70 border border-indigo-100 px-4 py-3 rounded-2xl">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span class="text-sm font-medium text-indigo-950">Xáo trộn thứ tự phương án A/B/C/D</span>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" id="toggleShuffleOptionsParts" class="sr-only peer" checked onchange="syncShuffleOption(this.checked)">
+          <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+        </label>
+      </div>
+
+      <!-- Parts Cards Grid -->
+      <div id="partsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- VIEW: QUIZ INTERFACE -->
+    <section id="viewQuiz" class="hidden fade-in space-y-5">
+      <!-- Quiz Top Info Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="quizModeBadge" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wide">Chế độ</span>
+            <span id="quizScopeBadge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Phạm vi</span>
+            <span id="quizCategoryBadge" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold hidden sm:inline-block">Dạng bài</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1.5" id="quizSourceRef">Nguồn: tk.pdf</p>
+        </div>
+
+        <div class="flex items-center gap-2 self-end sm:self-center">
+          <button onclick="openQuestionNavModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+            Bảng câu (<span id="answeredCountBadge">0</span>/<span id="totalCountBadge">0</span>)
+          </button>
+          <button id="btnSubmitExamTop" onclick="confirmSubmitExam()" class="hidden inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition">
+            Nộp bài
+          </button>
+          <button id="btnFinishPracticeTop" onclick="showResults()" class="hidden inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm transition">
+            Xem kết quả
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+        <div id="quizProgressBar" class="bg-gradient-to-r from-indigo-500 to-violet-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-8 space-y-6">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+              <span class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-sm font-bold">
+                Câu <span id="currentQuestionNumber">1</span>/<span id="currentQuestionTotal">1</span>
+              </span>
+              <span id="currentQuestionStatus" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">Chưa trả lời</span>
+            </div>
+
+            <button id="btnFlagQuestion" onclick="toggleFlagCurrent()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/></svg>
+              <span id="btnFlagText">Đánh dấu xem lại</span>
+            </button>
+          </div>
+
+          <div id="questionText" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed whitespace-pre-line"></div>
+
+          <!-- Options List -->
+          <div id="optionsContainer" class="space-y-3"></div>
+
+          <!-- Immediate Feedback & Explanation Box -->
+          <div id="feedbackBox" class="hidden rounded-2xl p-4 sm:p-5 border space-y-2 fade-in">
+            <div id="feedbackHeader" class="flex items-center gap-2 font-bold text-sm sm:text-base"></div>
+            <div id="feedbackExplanation" class="text-sm leading-relaxed text-slate-700"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation Controls -->
+        <div class="bg-slate-50 border-t border-slate-200 px-5 sm:px-8 py-4 flex items-center justify-between gap-3">
+          <button id="btnPrev" onclick="prevQuestion()" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Câu trước
+          </button>
+
+          <div class="hidden sm:flex items-center gap-2 text-xs text-slate-500">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none" id="quizShuffleToggleWrap">
+              <input type="checkbox" id="toggleShuffleOptionsQuiz" class="rounded text-indigo-600 focus:ring-indigo-500" onchange="handleShuffleToggleInQuiz(this.checked)">
+              <span>Xáo trộn phương án</span>
+            </label>
+          </div>
+
+          <button id="btnNext" onclick="nextQuestion()" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition">
+            Câu tiếp theo
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mini Question Grid (Desktop visible) -->
+      <div class="hidden md:block bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Điều hướng nhanh câu hỏi</span>
+          <div class="flex items-center gap-3 text-xs text-slate-500">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></span> Đúng / Đã chọn</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-500 inline-block"></span> Sai</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-400 inline-block"></span> Đánh dấu</span>
+          </div>
+        </div>
+        <div id="inlineQuestionGrid" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: RESULTS -->
+    <section id="viewResults" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-indigo-600 to-violet-600 p-6 sm:p-8 text-white">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="resModeBadge" class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wide">Chế độ</span>
+            <span id="resScopeBadge" class="px-3 py-1 rounded-full bg-white/20 text-xs font-semibold">Phạm vi</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold">Kết quả làm bài</h2>
+          <p class="text-indigo-100 text-sm mt-1" id="resRangeText">Khoảng câu hỏi</p>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mb-8">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+              <div class="text-xs font-semibold text-slate-500 uppercase">Tổng số câu</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1" id="resTotal">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+              <div class="text-xs font-semibold text-emerald-700 uppercase">Câu đúng</div>
+              <div class="text-2xl font-extrabold text-emerald-700 mt-1" id="resCorrect">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-center">
+              <div class="text-xs font-semibold text-rose-700 uppercase">Câu sai</div>
+              <div class="text-2xl font-extrabold text-rose-700 mt-1" id="resWrong">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center">
+              <div class="text-xs font-semibold text-amber-700 uppercase">Chưa làm</div>
+              <div class="text-2xl font-extrabold text-amber-700 mt-1" id="resUnanswered">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-center">
+              <div class="text-xs font-semibold text-indigo-700 uppercase">Tổng điểm</div>
+              <div class="text-2xl font-extrabold text-indigo-700 mt-1" id="resScore">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-violet-50 border border-violet-200 text-center">
+              <div class="text-xs font-semibold text-violet-700 uppercase">Chính xác</div>
+              <div class="text-2xl font-extrabold text-violet-700 mt-1" id="resPercent">0%</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="retryCurrentSession()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
+              Làm lại lượt mới
+            </button>
+            <button id="btnBackToPartsFromRes" onclick="openModeParts(state.currentMode)" class="hidden px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
+              Chọn phần khác
+            </button>
+            <button onclick="toggleSummaryTable()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">
+              Mở / Đóng bảng tổng hợp câu hỏi
+            </button>
+            <button onclick="goHome()" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
+              Về trang chủ
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review Table / List -->
+      <div id="summaryTableWrap" class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold text-slate-900">Chi tiết từng câu hỏi</h3>
+        <div id="summaryList" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Question Navigator (Mobile/Tablet) -->
+  <div id="modalNav" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[85vh] flex flex-col overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">Danh sách câu hỏi</h3>
+        <button onclick="closeQuestionNavModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto">
+        <div id="modalQuestionGrid" class="grid grid-cols-5 sm:grid-cols-6 gap-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Custom Confirm / Alert Dialog (No native alert/confirm) -->
+  <div id="modalDialog" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6 space-y-4 fade-in">
+      <h3 id="dialogTitle" class="text-lg font-bold text-slate-900">Xác nhận</h3>
+      <p id="dialogMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button id="dialogBtnCancel" onclick="closeDialog()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">Hủy</button>
+        <button id="dialogBtnConfirm" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200 bg-white py-5 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-500">
+      Hệ thống trắc nghiệm Hóa học 12 – Dữ liệu trích xuất từ file PDF đính kèm • Chạy độc lập hoàn toàn trên trình duyệt.
+    </div>
+  </footer>
+
+  <script>
+    /*************************************************************************
+     * 1. NGÂN HÀNG DỮ LIỆU GỐC BẤT BIẾN (TRÍCH XUẤT TỪ HOÁ.PDF & HOÁ 4.PDF)
+     *    Tổng cộng: 70 câu hỏi trắc nghiệm có đáp án xác thực từ bảng đáp án.
+     *************************************************************************/
+    const RAW_QUESTION_BANK = [
+      // --- Từ file Hoá.pdf (Câu 41 -> 92, trừ câu 44 không có trong PDF) ---
+      { id: "q001", originalIndex: 1, category: "Phản ứng điều chế Polymer", question: "Có 1 số chất sau: (1) etilen, (2) vinyl clorua, (3) axit ađipic, (4) phenol, (5) acrilonitrin, (6) buta-1,3-đien. Những chất nào có thể tham gia phản ứng trùng hợp?", options: [{ id: "A", text: "(1), (2), (5), (6)" }, { id: "B", text: "(1), (2), (3), (4)" }, { id: "C", text: "(1), (4), (5), (6)" }, { id: "D", text: "(2), (3), (4), (5)" }], correctAnswer: "A", explanation: "Các monome tham gia phản ứng trùng hợp phải có liên kết bội (C=C): etilen (1), vinyl clorua (2), acrilonitrin (5), buta-1,3-đien (6).", sourceReference: "Câu 41 - Hoá.pdf" },
+      { id: "q002", originalIndex: 2, category: "Phân loại Tơ & Vật liệu", question: "Trong số các loại tơ sau: tơ tằm, tơ visco, tơ nilon-6,6, tơ axetat, tơ capron, tơ enang, những loại tơ nào thuộc loại tơ nhân tạo?", options: [{ id: "A", text: "Tơ tằm và tơ enan." }, { id: "B", text: "Tơ visco và tơ nilon-6,6." }, { id: "C", text: "Tơ nilon-6,6 và tơ capron." }, { id: "D", text: "Tơ visco và tơ axetat." }], correctAnswer: "D", explanation: "Tơ nhân tạo (tơ bán tổng hợp) được xuất phát từ polime thiên nhiên (xenlulozơ) qua chế biến hóa học: tơ visco và tơ axetat.", sourceReference: "Câu 42 - Hoá.pdf" },
+      { id: "q003", originalIndex: 3, category: "Cấu tạo & Danh pháp", question: "Trong số các loại tơ sau: (1) [-NH-(CH2)6-NH-OC-(CH2)4-CO-]n, (2) [-NH-(CH2)5-CO-]n, (3) [C6H7O2(OOC-CH3)3]n. Tơ thuộc loại sợi poliamit là:", options: [{ id: "A", text: "(1), (3)" }, { id: "B", text: "(1), (2)" }, { id: "C", text: "(1), (2), (3)" }, { id: "D", text: "(2), (3)" }], correctAnswer: "B", explanation: "Tơ poliamit chứa nhiều nhóm amit (-CO-NH-) trong mạch, gồm (1) nilon-6,6 và (2) tơ capron.", sourceReference: "Câu 43 - Hoá.pdf" },
+      { id: "q004", originalIndex: 4, category: "Phản ứng điều chế Polymer", question: "Chất nào sau đây có khả năng trùng hợp thành cao su. Biết khi hiđrô hóa chất đó thu được isopentan?", options: [{ id: "A", text: "CH3-C(CH3)=CH=CH2" }, { id: "B", text: "CH2=C(CH3)-CH=CH2" }, { id: "C", text: "CH3-CH2-C≡CH" }, { id: "D", text: "Tất cả đều sai" }], correctAnswer: "B", explanation: "Isopren CH2=C(CH3)-CH=CH2 khi hiđrô hóa thu được isopentan và khi trùng hợp tạo cao su isopren.", sourceReference: "Câu 45 - Hoá.pdf" },
+      { id: "q005", originalIndex: 5, category: "Cấu tạo & Danh pháp", question: "Các tơ sau: (1) [-NH-(CH2)6-NH-OC-(CH2)4-CO-]n; (2) [-NH-(CH2)5-CO-]n; (3) [C6H7O2(OOC-CH3)3]n. Tơ nilon là:", options: [{ id: "A", text: "(1), (2)" }, { id: "B", text: "(1), (2), (3)" }, { id: "C", text: "(3)" }, { id: "D", text: "(2)" }], correctAnswer: "A", explanation: "(1) là nilon-6,6 và (2) là nilon-6 (capron).", sourceReference: "Câu 46 - Hoá.pdf" },
+      { id: "q006", originalIndex: 6, category: "Cấu tạo & Danh pháp", question: "Tơ nilon-6,6 là:", options: [{ id: "A", text: "Poliamit của axit adipic và hexametylenđiamin" }, { id: "B", text: "Hexacloxiclohexan" }, { id: "C", text: "Poliamit của ε-aminocaproic" }, { id: "D", text: "Polieste của axit adipic và etylenglicol" }], correctAnswer: "A", explanation: "Nilon-6,6 được tổng hợp bằng phản ứng trùng ngưng giữa axit ađipic và hexametylenđiamin.", sourceReference: "Câu 47 - Hoá.pdf" },
+      { id: "q007", originalIndex: 7, category: "Cấu tạo & Danh pháp", question: "Nilon-6,6 có công thức cấu tạo là:", options: [{ id: "A", text: "[-NH-(CH2)6-NH-CO-(CH2)4-CO-]n" }, { id: "B", text: "[-NH-(CH2)5-CO-]n" }, { id: "C", text: "[-NH-(CH2)6-NH-CO-(CH2)6-CO-]n" }, { id: "D", text: "Công thức khác" }], correctAnswer: "A", explanation: "Mỗi gốc đều chứa 6 nguyên tử C: -NH-(CH2)6-NH- và -CO-(CH2)4-CO-.", sourceReference: "Câu 48 - Hoá.pdf" },
+      { id: "q008", originalIndex: 8, category: "Cấu tạo & Danh pháp", question: "Polime nào có cấu trúc mạch phân nhánh?", options: [{ id: "A", text: "poliisopren" }, { id: "B", text: "PVC" }, { id: "C", text: "Amilopectin của tinh bột" }, { id: "D", text: "PE" }], correctAnswer: "C", explanation: "Amilopectin và glicogen có cấu trúc mạch phân nhánh.", sourceReference: "Câu 49 - Hoá.pdf" },
+      { id: "q009", originalIndex: 9, category: "Cấu tạo & Danh pháp", question: "Polime có cấu trúc mạng không gian (mạng lưới) là:", options: [{ id: "A", text: "PVC." }, { id: "B", text: "nhựa bakelit." }, { id: "C", text: "PE." }, { id: "D", text: "amilopectin." }], correctAnswer: "B", explanation: "Nhựa bakelit (rezit) và cao su lưu hóa có cấu trúc mạng không gian.", sourceReference: "Câu 50 - Hoá.pdf" },
+      { id: "q010", originalIndex: 10, category: "Cấu tạo & Danh pháp", question: "Miêu tả không đúng về cấu trúc mạch của các polime là:", options: [{ id: "A", text: "poli(vinyl clorua) có dạng mạch thẳng" }, { id: "B", text: "amilopectin có dạng mạch phân nhánh" }, { id: "C", text: "poli(vinyl axetat) có dạng mạch phân nhánh" }, { id: "D", text: "cao su lưu hoá có dạng mạng không gian" }], correctAnswer: "C", explanation: "Poli(vinyl axetat) có cấu trúc mạch thẳng (không phân nhánh).", sourceReference: "Câu 51 - Hoá.pdf" },
+      { id: "q011", originalIndex: 11, category: "Cấu tạo & Danh pháp", question: "Các polime: PE, PVC, polibutađien, poliisopren, amilozơ, amilopectin, xenlulozơ, cao su lưu hoá. Các polime có cấu trúc mạch thẳng là:", options: [{ id: "A", text: "PE, polibutađien, poliisopren, amilozơ, xenlulozơ, cao su lưu hoá" }, { id: "B", text: "PE, PVC, polibutađien, poliisopren, xenlulozơ, cao su lưu hoá" }, { id: "C", text: "PE, PVC, polibutađien, poliisopren, amilozơ, xenlulozơ" }, { id: "D", text: "PE, PVC, polibutađien, poliisopren, amilozơ, amilopectin, xenlulozơ" }], correctAnswer: "C", explanation: "Loại trừ amilopectin (phân nhánh) và cao su lưu hóa (mạng không gian).", sourceReference: "Câu 52 - Hoá.pdf" },
+      { id: "q012", originalIndex: 12, category: "Tính chất & Ứng dụng", question: "Bản chất của quá trình lưu hoá cao su là tạo ra:", options: [{ id: "A", text: "cầu nối -O-O-" }, { id: "B", text: "cầu nối -S-S-" }, { id: "C", text: "cầu nối -C-S-" }, { id: "D", text: "cầu nối -C-C-" }], correctAnswer: "B", explanation: "Lưu hóa cao su tạo ra cầu nối đisunfua (-S-S-) giữa các mạch polime.", sourceReference: "Câu 53 - Hoá.pdf" },
+      { id: "q013", originalIndex: 13, category: "Tính chất & Ứng dụng", question: "Phát biểu nào sau đây là không đúng?", options: [{ id: "A", text: "Các vật liệu polime thường là chất rắn không bay hơi" }, { id: "B", text: "Polime là những chất có phân tử khối rất lớn và do nhiều mắt xích liên kết với nhau" }, { id: "C", text: "Hầu hết các polime tan trong nước và các dung môi hữu cơ" }, { id: "D", text: "Polietilen và poli(vinyl clorua) là loại polime tổng hợp, còn tinh bột và xenlulozơ là loại polime thiên nhiên" }], correctAnswer: "C", explanation: "Hầu hết các polime không tan trong nước và các dung môi hữu cơ thông thường.", sourceReference: "Câu 54 - Hoá.pdf" },
+      { id: "q014", originalIndex: 14, category: "Tính chất & Ứng dụng", question: "Phát biểu nào sau đây không đúng?", options: [{ id: "A", text: "Phản ứng trùng ngưng khác với phản ứng trùng hợp" }, { id: "B", text: "Trùng hợp 2-metyl buta-1,3-đien được cao su Buna" }, { id: "C", text: "Cao su izopren có thành phần giống cao su thiên nhiên" }, { id: "D", text: "Nhựa phenolfomanđehit được điều chế bằng cách đun phenol với HCHO lấy dư, xúc tác bằng bazơ" }], correctAnswer: "B", explanation: "Trùng hợp 2-metylbuta-1,3-đien (isopren) thu được cao su isopren, không phải cao su buna.", sourceReference: "Câu 55 - Hoá.pdf" },
+      { id: "q015", originalIndex: 15, category: "Tính chất & Ứng dụng", question: "Phát biểu nào sau đây không đúng?", options: [{ id: "A", text: "Polime là hợp chất có KLPT rất cao và kích thước phân tử rất lớn" }, { id: "B", text: "Polime là hợp chất mà phân tử gồm nhiều mắt xích liên kết với nhau" }, { id: "C", text: "Protit không thuộc loại hợp chất polime" }, { id: "D", text: "Các polime đều khó bị hoà tan trong các chất hữu cơ" }], correctAnswer: "C", explanation: "Protit (protein) là polime thiên nhiên.", sourceReference: "Câu 56 - Hoá.pdf" },
+      { id: "q016", originalIndex: 16, category: "Tính chất & Ứng dụng", question: "Khái niệm nào sau đây phát biểu đúng?", options: [{ id: "A", text: "Polime là hợp chất có phân tử khối lớn." }, { id: "B", text: "Monome và mắt xích trong phân tử polime chỉ là một." }, { id: "C", text: "Cao su thiên nhiên là polime của isopren." }, { id: "D", text: "Sợi xenlulozơ có thể bị đepolime hóa khi đun nóng." }], correctAnswer: "C", explanation: "Cao su thiên nhiên là polime của isopren (dạng cis).", sourceReference: "Câu 57 - Hoá.pdf" },
+      { id: "q017", originalIndex: 17, category: "Tính chất & Ứng dụng", question: "Chọn phát biểu không đúng: polime", options: [{ id: "A", text: "đều có KLPT lớn, do nhiều mắt xích liên kết với nhau." }, { id: "B", text: "có thể được điều chế từ phản ứng trùng hợp hay trùng ngưng." }, { id: "C", text: "được chia thành nhiều loại: thiên nhiên, tổng hợp, nhân tạo." }, { id: "D", text: "đều khá bền với nhiệt hoặc dung dịch axit hay bazơ." }], correctAnswer: "D", explanation: "Nhiều polime (như tơ nilon, tơ tằm, polieste) kém bền với nhiệt và dễ bị thủy phân trong axit/bazơ.", sourceReference: "Câu 58 - Hoá.pdf" },
+      { id: "q018", originalIndex: 18, category: "Tính chất & Ứng dụng", question: "Phát biểu không đúng là:", options: [{ id: "A", text: "Tinh bột và xenlulozơ đều là polisaccarit (C6H10O5)n nhưng xenlulozơ có thể kéo sợi, còn tinh bột thì không." }, { id: "B", text: "Len, tơ tằm, tơ nilon kém bền với nhiệt và không bị thuỷ phân trong môi trường axit hoặc kiềm." }, { id: "C", text: "Phân biệt tơ nhân tạo và tơ tự nhiên bằng cách đốt, tơ tự nhiên cho mùi khét." }, { id: "D", text: "Đa số các polime đều không bay hơi do khối lượng phân tử lớn và lực liên kết phân tử lớn." }], correctAnswer: "B", explanation: "Len, tơ tằm, tơ nilon đều chứa liên kết peptit/amit nên dễ bị thủy phân trong môi trường axit hoặc kiềm.", sourceReference: "Câu 59 - Hoá.pdf" },
+      { id: "q019", originalIndex: 19, category: "Tính chất & Ứng dụng", question: "Để giặt áo bằng len lông cừu cần dùng loại xà phòng có tính chất nào dưới đây?", options: [{ id: "A", text: "tính bazơ" }, { id: "B", text: "tính axit" }, { id: "C", text: "tính trung tính" }, { id: "D", text: "đều được" }], correctAnswer: "C", explanation: "Len lông cừu có bản chất là protein, dễ bị thủy phân trong môi trường axit hoặc kiềm mạnh, nên dùng xà phòng trung tính.", sourceReference: "Câu 60 - Hoá.pdf" },
+      { id: "q020", originalIndex: 20, category: "Tính chất & Ứng dụng", question: "Làm thế nào để phân biệt được các đồ dùng làm bằng da thật và bằng da nhân tạo (PVC)?", options: [{ id: "A", text: "Đốt da thật không cho mùi khét, đốt da nhân tạo cho mùi khét" }, { id: "B", text: "Đốt da thật cho mùi khét và da nhân tạo không cho mùi khét" }, { id: "C", text: "Đốt da thật không cháy, da nhân tạo cháy" }, { id: "D", text: "Đốt da thật cháy, da nhân tạo không cháy" }], correctAnswer: "B", explanation: "Da thật có bản chất protein nên khi đốt cho mùi khét đặc trưng (mùi tóc cháy).", sourceReference: "Câu 61 - Hoá.pdf" },
+      { id: "q021", originalIndex: 21, category: "Tính chất & Ứng dụng", question: "Chỉ ra phát biểu nào sau đây là sai?", options: [{ id: "A", text: "Bản chất cấu tạo hoá học của tơ tằm và len là protit" }, { id: "B", text: "Bản chất cấu tạo hoá học của tơ nilon là poliamit" }, { id: "C", text: "Quần áo nilon, len, tơ tằm không nên giặt với xà phòng có độ kiềm cao" }, { id: "D", text: "Tơ nilon, tơ tằm, len rất bền vững với nhiệt." }], correctAnswer: "D", explanation: "Tơ nilon, tơ tằm, len đều kém bền với nhiệt.", sourceReference: "Câu 62 - Hoá.pdf" },
+      { id: "q022", originalIndex: 22, category: "Phân loại Tơ & Vật liệu", question: "Tơ được tổng hợp từ xenlulozơ có tên là:", options: [{ id: "A", text: "tơ axetat." }, { id: "B", text: "tơ poliamit." }, { id: "C", text: "polieste." }, { id: "D", text: "tơ visco" }], correctAnswer: "D", explanation: "Theo bảng đáp án tài liệu Hoá.pdf: chọn D (tơ visco).", sourceReference: "Câu 63 - Hoá.pdf" },
+      { id: "q023", originalIndex: 23, category: "Phản ứng điều chế Polymer", question: "Từ C2H2 và HCl có thể điều chế polime nào bằng phản ứng trùng hợp?", options: [{ id: "A", text: "PVA" }, { id: "B", text: "PVC" }, { id: "C", text: "PE" }, { id: "D", text: "PS" }], correctAnswer: "B", explanation: "C2H2 + HCl → CH2=CHCl (vinyl clorua), sau đó trùng hợp tạo PVC.", sourceReference: "Câu 64 - Hoá.pdf" },
+      { id: "q024", originalIndex: 24, category: "Phản ứng điều chế Polymer", question: "Monome được dùng để điều chế polietilen là:", options: [{ id: "A", text: "CH2=CH-CH3" }, { id: "B", text: "CH2=CH2" }, { id: "C", text: "CH≡CH" }, { id: "D", text: "CH2=CH-CH=CH2" }], correctAnswer: "B", explanation: "Polietilen (PE) được điều chế từ etilen (CH2=CH2).", sourceReference: "Câu 65 - Hoá.pdf" },
+      { id: "q025", originalIndex: 25, category: "Phản ứng điều chế Polymer", question: "Polivinyl axetat là polime được điều chế bằng phản ứng trùng hợp:", options: [{ id: "A", text: "CH2=CH-COO-CH3" }, { id: "B", text: "CH2=CH-COO-C2H5" }, { id: "C", text: "CH3COO-CH=CH2" }, { id: "D", text: "C2H5COO-CH=CH2" }], correctAnswer: "C", explanation: "Monome của poli(vinyl axetat) là vinyl axetat CH3COO-CH=CH2.", sourceReference: "Câu 66 - Hoá.pdf" },
+      { id: "q026", originalIndex: 26, category: "Phản ứng điều chế Polymer", question: "Từ monome nào sau đây có thể điều chế được poli(vinyl ancol)?", options: [{ id: "A", text: "CH2=CH-COOCH3" }, { id: "B", text: "CH2=CH-OCOCH3" }, { id: "C", text: "CH2=CH-COOC2H5" }, { id: "D", text: "CH2=CH-CH2OH" }], correctAnswer: "B", explanation: "Trùng hợp vinyl axetat CH2=CH-OCOCH3 rồi thủy phân (xà phòng hóa) thu được poli(vinyl ancol).", sourceReference: "Câu 67 - Hoá.pdf" },
+      { id: "q027", originalIndex: 27, category: "Phản ứng điều chế Polymer", question: "Tơ nilon-6,6 được điều chế bằng phản ứng trùng ngưng:", options: [{ id: "A", text: "HOOC-(CH2)2-CH(NH2)-COOH" }, { id: "B", text: "HOOC-(CH2)4-COOH và HO-(CH2)2-OH" }, { id: "C", text: "HOOC-(CH2)4-COOH và H2N-(CH2)6-NH2" }, { id: "D", text: "H2N-(CH2)5-COOH" }], correctAnswer: "C", explanation: "Nilon-6,6 tạo thành từ axit ađipic và hexametylenđiamin.", sourceReference: "Câu 68 - Hoá.pdf" },
+      { id: "q028", originalIndex: 28, category: "Phản ứng điều chế Polymer", question: "Nhựa phenolfomanđehit được điều chế bằng cách đun nóng phenol (dư) với dung dịch:", options: [{ id: "A", text: "HCOOH trong môi trường axit." }, { id: "B", text: "CH3CHO trong môi trường axit." }, { id: "C", text: "CH3COOH trong môi trường axit." }, { id: "D", text: "HCHO trong môi trường axit." }], correctAnswer: "D", explanation: "Nhựa novolac (PF) điều chế từ phenol dư và fomanđehit HCHO trong môi trường axit.", sourceReference: "Câu 69 - Hoá.pdf" },
+      { id: "q029", originalIndex: 29, category: "Phản ứng điều chế Polymer", question: "Nhựa rezol (PPF) được tổng hợp bằng phương pháp đun nóng phenol với:", options: [{ id: "A", text: "HCHO trong môi trường bazơ." }, { id: "B", text: "CH3CHO trong môi trường axit." }, { id: "C", text: "HCHO trong môi trường axit." }, { id: "D", text: "HCOOH trong môi trường axit." }], correctAnswer: "A", explanation: "Nhựa rezol được điều chế khi đun phenol với HCHO dư trong môi trường kiềm (bazơ).", sourceReference: "Câu 70 - Hoá.pdf" },
+      { id: "q030", originalIndex: 30, category: "Phản ứng điều chế Polymer", question: "Nhựa rezit (nhựa bakelit) được điều chế bằng cách:", options: [{ id: "A", text: "Đun nóng nhựa rezol ở 150°C để tạo mạng không gian." }, { id: "B", text: "Đun nóng nhựa novolac ở 150°C để tạo mạng không gian." }, { id: "C", text: "Đun nóng nhựa novolac với lưu huỳnh ở 150°C để tạo mạng không gian." }, { id: "D", text: "Đun nóng nhựa rezol với lưu huỳnh ở 150°C để tạo mạng không gian." }], correctAnswer: "A", explanation: "Đun nóng nhựa rezol ở khoảng 150°C thu được nhựa rezit (bakelit) có cấu trúc mạng không gian.", sourceReference: "Câu 71 - Hoá.pdf" },
+      { id: "q031", originalIndex: 31, category: "Phản ứng điều chế Polymer", question: "Nhựa novolac là sản phẩm trùng ngưng giữa phenol và HCHO trong điều kiện thích hợp với chất xúc tác nào?", options: [{ id: "A", text: "axit" }, { id: "B", text: "bazơ" }, { id: "C", text: "trung tính" }, { id: "D", text: "cả axit và bazơ" }], correctAnswer: "A", explanation: "Nhựa novolac tạo thành khi xúc tác là axit.", sourceReference: "Câu 72 - Hoá.pdf" },
+      { id: "q032", originalIndex: 32, category: "Phản ứng điều chế Polymer", question: "Khi đun nóng hỗn hợp axit terephtalic và etylen glicol giải phóng phân tử nước và đồng thời thu được:", options: [{ id: "A", text: "poli(etylen terephtalat)" }, { id: "B", text: "poli(vinyl ancol)" }, { id: "C", text: "poli(ankađin-điankylsilan)" }, { id: "D", text: "poli(vinyl clorua)" }], correctAnswer: "A", explanation: "Phản ứng trùng ngưng giữa axit terephtalic và etylen glicol tạo poli(etylen terephtalat) - PET.", sourceReference: "Câu 73 - Hoá.pdf" },
+      { id: "q033", originalIndex: 33, category: "Phản ứng điều chế Polymer", question: "Thủy tinh hữu cơ (Plexiglas) có thể điều chế được bằng cách thực hiện phản ứng trùng hợp monome nào?", options: [{ id: "A", text: "Metyl metacrylat" }, { id: "B", text: "Axit acrylic" }, { id: "C", text: "Axit metacrylic" }, { id: "D", text: "Etilen" }], correctAnswer: "A", explanation: "Trùng hợp metyl metacrylat thu được poli(metyl metacrylat) dùng làm thủy tinh hữu cơ.", sourceReference: "Câu 74 - Hoá.pdf" },
+      { id: "q034", originalIndex: 34, category: "Phân loại Tơ & Vật liệu", question: "Polime thiên nhiên nào sau đây là sản phẩm của phản ứng trùng ngưng?", options: [{ id: "A", text: "Tinh bột (C6H10O5)n" }, { id: "B", text: "Cao su (C5H8)n" }, { id: "C", text: "Tơ tằm (-NH-R-CO-)n" }, { id: "D", text: "Công thức khác" }], correctAnswer: "C", explanation: "Tơ tằm có bản chất protein được hình thành từ các amino axit qua phản ứng trùng ngưng.", sourceReference: "Câu 75 - Hoá.pdf" },
+      { id: "q035", originalIndex: 35, category: "Phản ứng điều chế Polymer", question: "Nếu trùng hợp propilen CH2=CH-CH3 thì thu được polime nào?", options: [{ id: "A", text: "(-CH2-CH2-)n" }, { id: "B", text: "[-CH2-CH(CH3)-]n" }, { id: "C", text: "(-CH2-CH2-CH2-)n" }, { id: "D", text: "[-CH=C(CH3)-]n" }], correctAnswer: "B", explanation: "Cắt liên kết đôi C=C tạo mắt xích [-CH2-CH(CH3)-]n.", sourceReference: "Câu 76 - Hoá.pdf" },
+      { id: "q036", originalIndex: 36, category: "Phản ứng điều chế Polymer", question: "Một số polime được điều chế từ các monome sau: (1) CH2=CHCl + CH2=CH-OCOCH3; (2) CH2=CH-CH3; (3) CH2=CH-CH=CH2 + C6H5-CH=CH2; (4) H2N-(CH2)10-COOH. Các phản ứng thuộc loại phản ứng trùng ngưng là:", options: [{ id: "A", text: "(1) và (2)" }, { id: "B", text: "(2) và (3)" }, { id: "C", text: "Chỉ có (3)" }, { id: "D", text: "Chỉ có (4)" }], correctAnswer: "D", explanation: "Chỉ có (4) H2N-(CH2)10-COOH chứa đồng thời 2 nhóm chức -NH2 và -COOH mới tham gia trùng ngưng.", sourceReference: "Câu 77 - Hoá.pdf" },
+      { id: "q037", originalIndex: 37, category: "Phản ứng điều chế Polymer", question: "Một số polime được điều chế từ các monome sau: (1) CH2=CHCl + CH2=CH-OCOCH3; (2) CH2=CH-CH3; (3) CH2=CH-CH=CH2 + C6H5-CH=CH2; (4) H2N-(CH2)10-COOH. Các phản ứng thuộc loại phản ứng đồng trùng hợp là:", options: [{ id: "A", text: "(1) và (4)" }, { id: "B", text: "(2) và (3)" }, { id: "C", text: "Chỉ có (1) và (3)" }, { id: "D", text: "Chỉ có (4)" }], correctAnswer: "C", explanation: "Đồng trùng hợp xảy ra giữa 2 loại monome khác nhau có liên kết đôi: (1) và (3).", sourceReference: "Câu 78 - Hoá.pdf" },
+      { id: "q038", originalIndex: 38, category: "Phản ứng điều chế Polymer", question: "Metyl acrylat được điều chế từ axit và rượu nào?", options: [{ id: "A", text: "CH2=C(CH3)COOH và C2H5OH" }, { id: "B", text: "CH2=CH-COOH và C2H5OH" }, { id: "C", text: "CH2=C(CH3)COOH và CH3OH" }, { id: "D", text: "CH2=CH-COOH và CH3OH" }], correctAnswer: "D", explanation: "Este hóa giữa axit acrylic CH2=CH-COOH và ancol metylic CH3OH.", sourceReference: "Câu 79 - Hoá.pdf" },
+      { id: "q039", originalIndex: 39, category: "Cấu tạo & Danh pháp", question: "Polime [-CH2-CH(CH3)-CH2-CH(C6H5)-]n được tạo từ:", options: [{ id: "A", text: "2-metyl-3-phenyl" }, { id: "B", text: "2-metyl-3-phenylbutan-2" }, { id: "C", text: "propilen và stiren" }, { id: "D", text: "isopren và toluen" }], correctAnswer: "C", explanation: "Mắt xích -CH2-CH(CH3)- từ propilen và -CH2-CH(C6H5)- từ stiren.", sourceReference: "Câu 80 - Hoá.pdf" },
+      { id: "q040", originalIndex: 40, category: "Cấu tạo & Danh pháp", question: "Polime [-CH2-CH(CH3)-CH2-C(CH3)=CH-CH2-]n được điều chế bằng phản ứng trùng hợp monome:", options: [{ id: "A", text: "CH2=CH-CH3" }, { id: "B", text: "CH2=C(CH3)-CH=CH2" }, { id: "C", text: "CH2=C(C2H5)-CH2-CH=CH2" }, { id: "D", text: "Cả A và B" }], correctAnswer: "D", explanation: "Đây là sản phẩm đồng trùng hợp giữa propilen (A) và isopren (B).", sourceReference: "Câu 81 - Hoá.pdf" },
+      { id: "q041", originalIndex: 41, category: "Phản ứng điều chế Polymer", question: "Dãy gồm các chất được dùng để tổng hợp cao su Buna-S bằng phản ứng đồng trùng hợp là:", options: [{ id: "A", text: "CH2=C(CH3)-CH=CH2, C6H5CH=CH2" }, { id: "B", text: "CH2=CH-CH=CH2, C6H5CH=CH2" }, { id: "C", text: "CH2=CH-CH=CH2, lưu huỳnh" }, { id: "D", text: "CH2=CH-CH=CH2, CH3-CH=CH2" }], correctAnswer: "B", explanation: "Cao su buna-S tạo bởi buta-1,3-đien và stiren (C6H5CH=CH2).", sourceReference: "Câu 82 - Hoá.pdf" },
+      { id: "q042", originalIndex: 42, category: "Cấu tạo & Danh pháp", question: "Cho các polime sau: (-CH2-CH2-)n; (-CH2-CH=CH-CH2-)n; (-NH-CH2-CO-)n. Công thức của các monome để khi trùng hợp hoặc trùng ngưng tạo ra các polime trên lần lượt là:", options: [{ id: "A", text: "CH2=CHCl, CH3-CH=CH-CH3, CH3-CH(NH2)-COOH" }, { id: "B", text: "CH2=CH2, CH2=CH-CH=CH2, NH2-CH2-COOH" }, { id: "C", text: "CH2=CH2, CH3-CH=C=CH2, NH2-CH2-COOH" }, { id: "D", text: "CH2=CH2, CH3-CH=CH-CH3, NH2-CH2-CH2-COOH" }], correctAnswer: "B", explanation: "Lần lượt là etilen, buta-1,3-đien và glyxin.", sourceReference: "Câu 83 - Hoá.pdf" },
+      { id: "q043", originalIndex: 43, category: "Phân loại Tơ & Vật liệu", question: "Các polime tổng hợp được phân loại theo phương pháp tổng hợp tạo ra chúng. Vậy dãy chất nào sau đây thuộc loại polime trùng hợp?", options: [{ id: "A", text: "polietilen (PE), nilon-6, poli(vinyl clorua) (PVC), tinh bột" }, { id: "B", text: "Cao su buna, poli(metyl metacrylat), PVC, polipropilen" }, { id: "C", text: "Nilon-6,6, nilon-7, tơ nitron, cao su buna-N" }, { id: "D", text: "Keo dán ure-fomanđehit, nhựa phenol-fomanđehit, nilon-6, PVC" }], correctAnswer: "B", explanation: "Cả 4 chất trong B đều tạo thành bằng phản ứng trùng hợp.", sourceReference: "Câu 84 - Hoá.pdf" },
+      { id: "q044", originalIndex: 44, category: "Phản ứng điều chế Polymer", question: "Trong các polime sau: Thuỷ tinh plexiglat, nilon-6,6, cao su buna, PVC, tơ nitron (hay olon), tơ lapsan, nhựa phenol fomanđehit, PVA. Số polime điều chế bằng phương pháp trùng ngưng là:", options: [{ id: "A", text: "3" }, { id: "B", text: "4" }, { id: "C", text: "5" }, { id: "D", text: "6" }], correctAnswer: "A", explanation: "Gồm 3 polime: nilon-6,6, tơ lapsan, nhựa phenol fomanđehit.", sourceReference: "Câu 85 - Hoá.pdf" },
+      { id: "q045", originalIndex: 45, category: "Tính chất & Ứng dụng", question: "Cho phản ứng sau: [-CH2-CH(OCOCH3)-]n + nNaOH (t°) → [-CH2-CH(OH)-]n + nCH3COONa. Phản ứng cho trên có tên là:", options: [{ id: "A", text: "Phản ứng phân cắt mạch polime" }, { id: "B", text: "Phản ứng tăng mạch polime" }, { id: "C", text: "Phản ứng giữ nguyên mạch polime" }, { id: "D", text: "Phản ứng trùng ngưng" }], correctAnswer: "C", explanation: "Phản ứng thủy phân nhóm este của PVA không làm đứt mạch polime chính, gọi là phản ứng giữ nguyên mạch.", sourceReference: "Câu 86 - Hoá.pdf" },
+      { id: "q046", originalIndex: 46, category: "Bài tập & Đếm", question: "Từ aminoaxit có công thức phân tử C3H7O2N có thể tạo thành bao nhiêu loại poliamit khác nhau?", options: [{ id: "A", text: "2" }, { id: "B", text: "3" }, { id: "C", text: "4" }, { id: "D", text: "5" }], correctAnswer: "C", explanation: "Theo bảng đáp án tài liệu Hoá.pdf: chọn C (4).", sourceReference: "Câu 87 - Hoá.pdf" },
+      { id: "q047", originalIndex: 47, category: "Tính chất & Ứng dụng", question: "Trong các phản ứng sau, phản ứng nào tăng mạch polime?", options: [{ id: "A", text: "Poli(vinyl axetat) + nH2O (OH-) → poli(vinyl ancol) + nCH3COOH" }, { id: "B", text: "Polistiren (300°C) → n Stiren" }, { id: "C", text: "Cao su thiên nhiên + nHCl → cao su hiđroclo hóa" }, { id: "D", text: "Nhựa rezol (150°C) → nhựa rezit + nH2O" }], correctAnswer: "D", explanation: "Chuyển nhựa rezol thành nhựa rezit mạng không gian là phản ứng tăng mạch polime.", sourceReference: "Câu 88 - Hoá.pdf" },
+      { id: "q048", originalIndex: 48, category: "Tính chất & Ứng dụng", question: "Trong các phản ứng sau, phản ứng nào giữ nguyên mạch polime?", options: [{ id: "A", text: "Cao su + lưu huỳnh → cao su lưu hóa" }, { id: "B", text: "(-NH-R-CO-)n + nH2O (H+, t°) → n H2N-R-COOH" }, { id: "C", text: "(C6H10O5)n + nH2O (H+, t°) → n C6H12O6" }, { id: "D", text: "Poli(vinyl axetat) + nH2O (OH-) → poli(vinyl ancol) + nCH3COOH" }], correctAnswer: "D", explanation: "Thủy phân PVA tạo poli(vinyl ancol) là phản ứng giữ nguyên mạch polime.", sourceReference: "Câu 89 - Hoá.pdf" },
+      { id: "q049", originalIndex: 49, category: "Bài tập & Đếm", question: "Ứng với CTPT C8H10O có bao nhiêu đồng phân X (dẫn xuất benzen) thỏa mãn: X + NaOH → không phản ứng; X → Y → Z → polime?", options: [{ id: "A", text: "1" }, { id: "B", text: "2" }, { id: "C", text: "3" }, { id: "D", text: "4" }], correctAnswer: "B", explanation: "Theo bảng đáp án tài liệu Hoá.pdf: chọn B (2).", sourceReference: "Câu 90 - Hoá.pdf" },
+      { id: "q050", originalIndex: 50, category: "Bài tập & Đếm", question: "Cho sơ đồ sau: A → B + H2; B + D → E; E + O2 → F; F + B → G; nG → poli(vinyl axetat). A là chất nào?", options: [{ id: "A", text: "rượu etylic" }, { id: "B", text: "metan" }, { id: "C", text: "anđehit axetic" }, { id: "D", text: "tất cả đúng" }], correctAnswer: "B", explanation: "2CH4 → C2H2 + 3H2; C2H2 + H2O → CH3CHO; CH3CHO + 1/2O2 → CH3COOH; CH3COOH + C2H2 → CH3COOCH=CH2 (G).", sourceReference: "Câu 91 - Hoá.pdf" },
+      { id: "q051", originalIndex: 51, category: "Bài tập & Đếm", question: "Cho sơ đồ chuyển hoá: Glucozơ → X → Y → Cao su Buna. Hai chất X, Y lần lượt là:", options: [{ id: "A", text: "CH3CH2OH và CH3CHO" }, { id: "B", text: "C2H5OH và C2H4" }, { id: "C", text: "C2H4 và C4H6" }, { id: "D", text: "C2H5OH và buta-1,3-đien" }], correctAnswer: "D", explanation: "Glucozơ lên men thành ancol etylic (X), sau đó điều chế buta-1,3-đien (Y) rồi trùng hợp thành cao su buna.", sourceReference: "Câu 92 - Hoá.pdf" },
+
+      // --- Từ file HOÁ 4.pdf (Đề tham khảo số 4 - Mã đề 104, 18 câu Phần I có bảng đáp án & giải chi tiết) ---
+      { id: "q052", originalIndex: 52, category: "Cấu tạo & Danh pháp", question: "Chất nào dưới đây không phải là polymer?", options: [{ id: "A", text: "Lipid." }, { id: "B", text: "Tinh bột." }, { id: "C", text: "Cellulose." }, { id: "D", text: "Protein." }], correctAnswer: "A", explanation: "Lipid không phải là polymer vì phân tử khối không lớn và không do nhiều mắt xích liên kết với nhau.", sourceReference: "Câu 1 - Đề 104 (HOÁ 4.pdf)" },
+      { id: "q053", originalIndex: 53, category: "Tính chất & Ứng dụng", question: "Tính chất vật lí chung của polymer là:", options: [{ id: "A", text: "chất lỏng, không màu, không tan trong nước." }, { id: "B", text: "chất lỏng, không màu, tan tốt trong nước." }, { id: "C", text: "chất rắn, không bay hơi, dễ tan trong nước." }, { id: "D", text: "chất rắn, không bay hơi, không tan trong nước." }], correctAnswer: "D", explanation: "Hầu hết polymer là chất rắn, không bay hơi và không tan trong nước.", sourceReference: "Câu 2 - Đề 104 (HOÁ 4.pdf)" },
+      { id: "q054", originalIndex: 54, category: "Tính chất & Ứng dụng", question: "Quá trình lưu hoá cao su thuộc loại phản ứng:", options: [{ id: "A", text: "cắt mạch polymer." }, { id: "B", text: "tăng mạch polymer." }, { id: "C", text: "giữ nguyên mạch polymer." }, { id: "D", text: "phân huỷ polymer." }], correctAnswer: "B", explanation: "Quá trình lưu hóa cao su tạo cầu nối -S-S- giữa các mạch, thuộc loại phản ứng tăng mạch polymer.", sourceReference: "Câu 3 - Đề 104 (HOÁ 4.pdf)" },
+      { id: "q055", originalIndex: 55, category: "Phản ứng điều chế Polymer", question: "Quá trình cộng hợp liên tiếp nhiều phân tử nhỏ giống nhau hoặc tương tự nhau (monomer) tạo thành phân tử lớn (polymer) được gọi là phản ứng:", options: [{ id: "A", text: "trùng hợp." }, { id: "B", text: "thế." }, { id: "C", text: "tách." }, { id: "D", text: "trùng ngưng." }], correctAnswer: "A", explanation: "Đây là định nghĩa của phản ứng trùng hợp.", sourceReference: "Câu 4 - Đề 104 (HOÁ 4.pdf)" },
+      { id: "q056", originalIndex: 56, category: "Phân loại Tơ & Vật liệu", question: "Polymer X là chất rắn trong suốt, có khả năng cho ánh sáng truyền qua tốt nên được dùng để chế tạo thuỷ tinh hữu cơ. Tên gọi của X là:", options: [{ id: "A", text: "poly(methyl methacrylate)." }, { id: "B", text: "poly(phenol-formaldehyde)." }, { id: "C", text: "polyethylene." }, { id: "D", text: "poly(vinyl chloride)." }], correctAnswer: "A", explanation: "Poly(methyl methacrylate) (PMMA) dùng để chế tạo thủy tinh hữu cơ (Plexiglas).", sourceReference: "Câu 5 - Đề 104 (HOÁ 4.pdf)" },
+      { id: "q057", originalIndex: 57, category: "Cấu tạo & Danh pháp", question: "Polymer nào dưới đây có chứa nguyên tố chlorine?", options: [{ id: "A", text: "PE." }, { id: "B", text: "PP." }, { id: "C", text: "PVC." }, { id: "D", text: "PS." }], correctAnswer: "C", explanation: "PVC là poly(vinyl chloride) có chứa nguyên tố chlorine (Cl).", sourceReference: "Câu 6 - Đề 104 (HOÁ 4.pdf)" },
+      { id: "q058", originalIndex: 58, category: "Tính chất & Ứng dụng", question: "Loại polymer nào sau đây có khả năng tham gia phản ứng cộng tương tự alkene?", options: [{ id: "A", text: "PVC." }, { id: "B", text: "PE." }, { id: "C", text: "Cao su buna." }, { id: "D", text: "Capron." }], correctAnswer: "C", explanation: "Cao su buna có chứa liên kết đôi C=C trong mạch nên tham gia được phản ứng cộng.", sourceReference: "Câu 7 - Đề 104 (HOÁ 4.pdf)" },
+      { id: "q059", originalIndex: 59, category: "Tính chất & Ứng dụng", question: "Phát biểu nào sau đây là đúng?", options: [{ id: "A", text: "Poly(phenol formaldehyde) được dùng chế tạo thiết bị điện." }, { id: "B", text: "Tơ nylon-6,6 bền trong môi trường kiềm mạnh." }, { id: "C", text: "Tơ cellulose acetate thuộc loại tơ tổng hợp." }, { id: "D", text: "Nhựa vá săm là dung dịch keo của cao su trong dung môi hữu cơ dùng để vá chỗ thủng của săm xe." }], correctAnswer: "D", explanation: "Theo đáp án chính thức Đề 104 (HOÁ 4.pdf): chọn D.", sourceReference: "Câu 8 - Đề 104 (HOÁ 4.pdf)" },
+      { id: "q060", originalIndex: 60, category: "Tính chất & Ứng dụng", question: "Các động vật ăn cỏ như trâu, bò, dê, cừu,... có thể chuyển hoá cellulose trong thức ăn thành glucose bằng enzyme cellulase để cung cấp năng lượng cho cơ thể. Phản ứng chuyển hoá cellulose thành glucose thuộc loại phản ứng nào sau đây?", options: [{ id: "A", text: "Cắt mạch polymer." }, { id: "B", text: "Giữ nguyên mạch polymer." }, { id: "C", text: "Tăng mạch polymer." }, { id: "D", text: "Trùng ngưng." }], correctAnswer: "A", explanation: "Thủy phân cellulose thành glucose là phản ứng cắt mạch polymer.", sourceReference: "Câu 9 - Đề 104 (HOÁ 4.pdf)" },
+      { id: "q061", originalIndex: 61, category: "Phân loại Tơ & Vật liệu", question: "Cho các polymer: poly(vinyl chloride), cellulose, polycaproamide, polystyrene, cellulose triacetate, nylon-6,6. Số polymer tổng hợp trong dãy trên là:", options: [{ id: "A", text: "5." }, { id: "B", text: "2." }, { id: "C", text: "3." }, { id: "D", text: "4." }], correctAnswer: "D", explanation: "Gồm 4 polymer tổng hợp: poly(vinyl chloride), polycaproamide, polystyrene, nylon-6,6.", sourceReference: "Câu 10 - Đề 104 (HOÁ 4.pdf)" },
+      { id: "q062", originalIndex: 62, category: "Phản ứng điều chế Polymer", question: "PE là một polymer thông dụng, dùng làm chất dẻo. Trong đời sống, PE được dùng làm màng bọc thực phẩm, túi nylon,... PE được điều chế từ monomer nào sau đây?", options: [{ id: "A", text: "Ethylene." }, { id: "B", text: "Propylene." }, { id: "C", text: "Styrene." }, { id: "D", text: "Vinyl chloride." }], correctAnswer: "A", explanation: "PE (polyethylene) được điều chế bằng phản ứng trùng hợp ethylene.", sourceReference: "Câu 11 - Đề 104 (HOÁ 4.pdf)" },
+      { id: "q063", originalIndex: 63, category: "Phản ứng điều chế Polymer", question: "Polymer Z được tổng hợp theo phương trình: nH2N[CH2]6NH2 + nHOOC[CH2]4COOH (xt, t°) → Z + (n-1)H2O. Polymer Z được điều chế bằng phản ứng:", options: [{ id: "A", text: "trùng hợp." }, { id: "B", text: "thế." }, { id: "C", text: "trao đổi." }, { id: "D", text: "trùng ngưng." }], correctAnswer: "D", explanation: "Phản ứng giải phóng phân tử nhỏ H2O nên là phản ứng trùng ngưng.", sourceReference: "Câu 12 - Đề 104 (HOÁ 4.pdf)" },
+      { id: "q064", originalIndex: 64, category: "Cấu tạo & Danh pháp", question: "Sợi Kevlar có độ bền lớn được sử dụng làm sợi gia cường trong lốp xe đua, áo giáp chống đạn,... Đoạn mạch Kevlar ([-NH-C6H4-NH-CO-C6H4-CO-]2) trong hình của Đề 104 có bao nhiêu mắt xích?", options: [{ id: "A", text: "3." }, { id: "B", text: "4." }, { id: "C", text: "2." }, { id: "D", text: "5." }], correctAnswer: "B", explanation: "Theo bảng đáp án chính thức Đề 104 (HOÁ 4.pdf): chọn B (4 mắt xích).", sourceReference: "Câu 13 - Đề 104 (HOÁ 4.pdf)" },
+      { id: "q065", originalIndex: 65, category: "Tính chất & Ứng dụng", question: "Phát biểu nào sau đây không đúng?", options: [{ id: "A", text: "Vật liệu composite có nhiều ưu điểm hơn so với các vật liệu thành phần." }, { id: "B", text: "Tơ visco là vật liệu khó phân hủy sinh học." }, { id: "C", text: "Để giảm thiểu ô nhiễm môi trường, cần hạn chế sử dụng đồ dùng một lần bằng chất dẻo mà tăng cường tái chế chất dẻo." }, { id: "D", text: "Cao su là vật liệu polymer có tính đàn hồi." }], correctAnswer: "B", explanation: "Tơ visco có nguồn gốc từ cellulose nên dễ phân hủy sinh học hơn nhựa tổng hợp.", sourceReference: "Câu 14 - Đề 104 (HOÁ 4.pdf)" },
+      { id: "q066", originalIndex: 66, category: "Phản ứng điều chế Polymer", question: "Trùng hợp chất nào sau đây thu được cao su isoprene?", options: [{ id: "A", text: "CH2=CH-CH=CH2" }, { id: "B", text: "CH2=CCl-CH=CH2" }, { id: "C", text: "CH2=C(CH3)-CH=CH2" }, { id: "D", text: "CH2=C(CH3)-C(CH3)=CH2" }], correctAnswer: "C", explanation: "Isoprene là CH2=C(CH3)-CH=CH2 (2-methylbuta-1,3-diene).", sourceReference: "Câu 15 - Đề 104 (HOÁ 4.pdf)" },
+      { id: "q067", originalIndex: 67, category: "Bài tập & Đếm", question: "Polymer X dùng sản xuất chất dẻo an toàn thực phẩm. Phân tích monomer thu được %C = 85,71%; %H = 14,29% và M = 42. Tên của polymer X là:", options: [{ id: "A", text: "polymethylene." }, { id: "B", text: "polyethylene." }, { id: "C", text: "polybuta-1,3-diene." }, { id: "D", text: "polypropylene." }], correctAnswer: "D", explanation: "Monomer có M = 42 là C3H6 (propylene) → polymer là polypropylene (PP).", sourceReference: "Câu 16 - Đề 104 (HOÁ 4.pdf)" },
+      { id: "q068", originalIndex: 68, category: "Phân loại Tơ & Vật liệu", question: "Keo dán là vật liệu polymer:", options: [{ id: "A", text: "có khả năng kết dính hai mảnh vật liệu rắn với nhau." }, { id: "B", text: "có khả năng tạo liên kết hydrogen giữa các vật liệu được kết dính." }, { id: "C", text: "có thành phần gồm vật liệu cốt và vật liệu nền là chất kết dính." }, { id: "D", text: "có khả năng kết dính khi thêm chất đóng rắn." }], correctAnswer: "A", explanation: "Keo dán là vật liệu polymer có khả năng kết dính hai mảnh vật liệu rắn mà không làm biến đổi bản chất chúng.", sourceReference: "Câu 17 - Đề 104 (HOÁ 4.pdf)" },
+      { id: "q069", originalIndex: 69, category: "Bài tập & Đếm", question: "Cần bao nhiêu tấn vinyl cyanide để điều chế 1,2 tấn tơ nitron? Biết hiệu suất của phản ứng trùng hợp là 60%.", options: [{ id: "A", text: "1,20." }, { id: "B", text: "2,00." }, { id: "C", text: "0,72." }, { id: "D", text: "1,60." }], correctAnswer: "B", explanation: "Khối lượng vinyl cyanide = 1,2 / 0,60 = 2,00 tấn.", sourceReference: "Câu 18 - Đề 104 (HOÁ 4.pdf)" }
+    ];
+
+    // Đóng băng ngân hàng gốc để đảm bảo tính bất biến
+    const questionBank = Object.freeze(RAW_QUESTION_BANK.map(q => Object.freeze({ ...q, options: Object.freeze(q.options.map(o => Object.freeze({ ...o }))) })));
+
+    /*************************************************************************
+     * 2. CẤU HÌNH 5 CHẾ ĐỘ LÀM BÀI
+     *************************************************************************/
+    const MODES_CONFIG = [
+      {
+        id: 'mode1',
+        title: 'Thi trắc nghiệm',
+        shortTitle: 'Thi trắc nghiệm',
+        badge: 'Chấm điểm sau khi nộp',
+        desc: 'Chọn phần (45/90 câu) hoặc toàn bộ đề. Không hiện đáp án khi làm bài, được đổi đáp án trước khi nộp.',
+        color: 'from-indigo-600 to-blue-600',
+        lightBg: 'bg-indigo-50 text-indigo-700',
+        usesParts: true,
+        immediateFeedback: false,
+        fixedCount: null
+      },
+      {
+        id: 'mode2',
+        title: 'Luyện tập toàn bộ',
+        shortTitle: 'Luyện tập toàn bộ',
+        badge: 'Hiện đáp án ngay',
+        desc: 'Chia phần linh hoạt 45/90 câu giống chế độ thi. Chọn đáp án hiện đúng/sai & lời giải ngay, khóa sau lần chọn đầu.',
+        color: 'from-emerald-600 to-teal-600',
+        lightBg: 'bg-emerald-50 text-emerald-700',
+        usesParts: true,
+        immediateFeedback: true,
+        fixedCount: null
+      },
+      {
+        id: 'mode3',
+        title: 'Luyện tập nhanh 20 câu',
+        shortTitle: 'Nhanh 20 câu',
+        badge: 'Ngẫu nhiên toàn ngân hàng',
+        desc: 'Mỗi lượt chọn ngẫu nhiên đúng 20 câu không trùng lặp từ toàn bộ ngân hàng câu hỏi.',
+        color: 'from-amber-500 to-orange-600',
+        lightBg: 'bg-amber-50 text-amber-700',
+        usesParts: false,
+        immediateFeedback: true,
+        fixedCount: 20
+      },
+      {
+        id: 'mode4',
+        title: 'Luyện tập theo thứ tự gốc',
+        shortTitle: 'Thứ tự gốc PDF',
+        badge: 'Không xáo trộn',
+        desc: 'Giữ nguyên chính xác thứ tự câu hỏi và phương án A, B, C, D như trong tài liệu gốc.',
+        color: 'from-slate-700 to-slate-900',
+        lightBg: 'bg-slate-100 text-slate-700',
+        usesParts: false,
+        immediateFeedback: true,
+        fixedCount: null,
+        noShuffle: true
+      },
+      {
+        id: 'mode5',
+        title: 'Luyện tập nhanh 30 câu',
+        shortTitle: 'Cân bằng 30 câu',
+        badge: 'Phân bố đồng đều dạng bài',
+        desc: 'Chọn ngẫu nhiên 30 câu phân bố hợp lý giữa các dạng bài, hạn chế lặp lại câu của lượt gần nhất.',
+        color: 'from-violet-600 to-fuchsia-600',
+        lightBg: 'bg-violet-50 text-violet-700',
+        usesParts: false,
+        immediateFeedback: true,
+        fixedCount: 30
+      }
+    ];
+
+    /*************************************************************************
+     * 3. TRẠNG THÁI ỨNG DỤNG & QUẢN LÝ LƯỢT LÀM BÀI
+     *************************************************************************/
+    const state = {
+      currentView: 'home',
+      currentMode: null,
+      chunkSize: 45,
+      shuffleOptions: true,
+      currentScopeKey: null,
+      currentScopeLabel: '',
+      currentRangeText: '',
+      attemptId: null,
+      sessionQuestions: [], // Mảng câu hỏi bản sao cho lượt làm bài hiện tại
+      currentIndex: 0,
+      answers: {}, // { [questionId]: optionId }
+      flagged: {}, // { [questionId]: boolean }
+      submitted: false,
+      summaryExpanded: true
+    };
+
+    const STORAGE_KEYS = {
+      RESULTS: 'hoa12_polymer_results_v1',
+      LAST_MODE5_IDS: 'hoa12_polymer_last_mode5_ids_v1'
+    };
+
+    /*************************************************************************
+     * 4. CÁC HÀM XỬ LÝ DỮ LIỆU & THUẬT TOÁN (TÁCH RỜI RÕ RÀNG)
+     *************************************************************************/
+
+    /** Nhận diện tổng số câu hỏi thực tế trong ngân hàng */
+    function detectQuestionCount() {
+      return questionBank.length;
+    }
+
+    /** Chia ngân hàng thành các phần liên tiếp theo originalIndex */
+    function splitQuestions(size = 45) {
+      const total = detectQuestionCount();
+      const parts = [];
+      if (total === 0) return parts;
+
+      let startIdx = 0;
+      let partNum = 1;
+      while (startIdx < total) {
+        const endIdx = Math.min(startIdx + size, total);
+        const slice = questionBank.slice(startIdx, endIdx);
+        parts.push({
+          key: `part_${size}_${partNum}`,
+          partNumber: partNum,
+          title: `Phần ${partNum}`,
+          start: slice[0].originalIndex,
+          end: slice[slice.length - 1].originalIndex,
+          count: slice.length,
+          questions: slice
+        });
+        startIdx = endIdx;
+        partNum++;
+      }
+      return parts;
+    }
+
+    /** Lấy danh sách câu hỏi theo phạm vi (phần cụ thể hoặc toàn bộ) */
+    function getPartQuestions(scopeKey, size = 45) {
+      if (scopeKey === 'all') {
+        return [...questionBank];
+      }
+      const parts = splitQuestions(size);
+      const found = parts.find(p => p.key === scopeKey);
+      return found ? [...found.questions] : [];
+    }
+
+    /** Xáo trộn mảng bằng thuật toán Fisher-Yates (không làm biến đổi mảng gốc) */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /** Xáo trộn thứ tự câu hỏi */
+    function shuffleQuestions(questions) {
+      return shuffleArray(questions);
+    }
+
+    /** Xáo trộn phương án A/B/C/D nhưng giữ nguyên ID để đối chiếu đáp án đúng */
+    function shuffleOptions(questionObj) {
+      return {
+        ...questionObj,
+        displayOptions: shuffleArray(questionObj.options)
+      };
+    }
+
+    /** Chọn ngẫu nhiên N câu không trùng lặp từ toàn bộ ngân hàng */
+    function selectRandomQuestions(count) {
+      if (questionBank.length < count) return null;
+      return shuffleArray(questionBank).slice(0, count);
+    }
+
+    /** Chọn 30 câu phân bố đồng đều theo dạng bài & hạn chế lặp lại lượt gần nhất */
+    function selectBalancedQuestions(count = 30) {
+      if (questionBank.length < count) return null;
+
+      let lastIds = [];
+      try {
+        lastIds = JSON.parse(localStorage.getItem(STORAGE_KEYS.LAST_MODE5_IDS) || '[]');
+      } catch (e) {
+        lastIds = [];
+      }
+      const lastIdSet = new Set(lastIds);
+
+      // Gom nhóm theo category
+      const groups = {};
+      questionBank.forEach(q => {
+        if (!groups[q.category]) groups[q.category] = [];
+        groups[q.category].push(q);
+      });
+
+      const categories = Object.keys(groups);
+      const total = questionBank.length;
+
+      // Tính số lượng câu phân bổ cho từng nhóm theo tỷ lệ thực tế
+      const allocation = {};
+      let allocated = 0;
+      const remainders = [];
+
+      categories.forEach(cat => {
+        const exact = (groups[cat].length / total) * count;
+        const base = Math.floor(exact);
+        allocation[cat] = Math.min(base, groups[cat].length);
+        allocated += allocation[cat];
+        remainders.push({ cat, rem: exact - base });
+      });
+
+      // Phân bổ phần dư để tổng đúng bằng count
+      remainders.sort((a, b) => b.rem - a.rem);
+      let idx = 0;
+      while (allocated < count && idx < remainders.length * 2) {
+        const cat = remainders[idx % remainders.length].cat;
+        if (allocation[cat] < groups[cat].length) {
+          allocation[cat]++;
+          allocated++;
+        }
+        idx++;
+      }
+
+      // Chọn ngẫu nhiên trong từng nhóm, ưu tiên câu chưa xuất hiện ở lượt gần nhất
+      const selected = [];
+      categories.forEach(cat => {
+        const need = allocation[cat];
+        const fresh = shuffleArray(groups[cat].filter(q => !lastIdSet.has(q.id)));
+        const seen = shuffleArray(groups[cat].filter(q => lastIdSet.has(q.id)));
+        const combined = [...fresh, ...seen];
+        selected.push(...combined.slice(0, need));
+      });
+
+      // Lưu lại danh sách ID lượt này để hạn chế lặp ở lượt tiếp theo
+      try {
+        localStorage.setItem(STORAGE_KEYS.LAST_MODE5_IDS, JSON.stringify(selected.map(q => q.id)));
+      } catch (e) {}
+
+      return shuffleQuestions(selected);
+    }
+
+    /** Tính điểm và tỷ lệ chính xác theo đúng mẫu số của phạm vi */
+    function calculateScore(sessionQuestions, answers) {
+      const totalQuestions = sessionQuestions.length;
+      let correctCount = 0;
+      let wrongCount = 0;
+      let unansweredCount = 0;
+
+      sessionQuestions.forEach(q => {
+        const chosen = answers[q.id];
+        if (!chosen) {
+          unansweredCount++;
+        } else if (chosen === q.correctAnswer) {
+          correctCount++;
+        } else {
+          wrongCount++;
+        }
+      });
+
+      const percentage = totalQuestions > 0 ? (correctCount / totalQuestions) * 100 : 0;
+      return {
+        totalQuestions,
+        correctCount,
+        wrongCount,
+        unansweredCount,
+        score: correctCount,
+        percentage
+      };
+    }
+
+    /** Lưu kết quả từng phần độc lập vào localStorage */
+    function saveAttemptState(modeId, scopeKey, scoreObj) {
+      try {
+        const allResults = JSON.parse(localStorage.getItem(STORAGE_KEYS.RESULTS) || '{}');
+        const key = `${modeId}__${scopeKey}`;
+        allResults[key] = {
+          attemptId: state.attemptId,
+          modeId,
+          scopeKey,
+          correctCount: scoreObj.correctCount,
+          totalQuestions: scoreObj.totalQuestions,
+          percentage: scoreObj.percentage,
+          updatedAt: Date.now()
+        };
+        localStorage.setItem(STORAGE_KEYS.RESULTS, JSON.stringify(allResults));
+      } catch (e) {}
+    }
+
+    /** Tải kết quả đã lưu của một phần */
+    function loadAttemptState(modeId, scopeKey) {
+      try {
+        const allResults = JSON.parse(localStorage.getItem(STORAGE_KEYS.RESULTS) || '{}');
+        return allResults[`${modeId}__${scopeKey}`] || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    /*************************************************************************
+     * 5. QUẢN LÝ HIỂN THỊ & ĐIỀU HƯỚNG GIAO DIỆN
+     *************************************************************************/
+    function switchView(viewName) {
+      state.currentView = viewName;
+      ['viewHome', 'viewParts', 'viewQuiz', 'viewResults'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(`view${viewName.charAt(0).toUpperCase() + viewName.slice(1)}`).classList.remove('hidden');
+
+      const btnNavHome = document.getElementById('btnNavHome');
+      if (viewName === 'home') {
+        btnNavHome.classList.add('hidden');
+        btnNavHome.classList.remove('sm:inline-flex');
+      } else {
+        btnNavHome.classList.remove('hidden');
+        btnNavHome.classList.add('sm:inline-flex');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      renderHome();
+      switchView('home');
+    }
+
+    function renderHome() {
+      const total = detectQuestionCount();
+      document.getElementById('headerBankBadge').textContent = `Ngân hàng thực tế: ${total} câu hỏi`;
+      document.getElementById('heroTotalCount').textContent = total;
+
+      // Render category pills
+      const catCounts = {};
+      questionBank.forEach(q => { catCounts[q.category] = (catCounts[q.category] || 0) + 1; });
+      const catBar = document.getElementById('categorySummaryBar');
+      catBar.innerHTML = Object.entries(catCounts).map(([cat, count]) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700">
+          <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+          ${cat}: <strong class="text-slate-900">${count} câu</strong>
+        </span>
+      `).join('');
+
+      // Render 5 mode cards
+      const grid = document.getElementById('modesGrid');
+      grid.innerHTML = MODES_CONFIG.map(mode => {
+        const countLabel = mode.fixedCount ? `${mode.fixedCount} câu` : `${total} câu`;
+        return `
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-indigo-200 transition flex flex-col justify-between gap-5">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${mode.lightBg}">${mode.badge}</span>
+                <span class="text-xs font-bold text-slate-500">${countLabel}</span>
+              </div>
+              <h4 class="text-lg font-extrabold text-slate-900">${mode.title}</h4>
+              <p class="text-sm text-slate-600 leading-relaxed">${mode.desc}</p>
+            </div>
+            <button onclick="handleSelectMode('${mode.id}')" class="w-full py-3 rounded-xl bg-gradient-to-r ${mode.color} text-white font-bold text-sm shadow-sm hover:opacity-95 active:scale-[0.99] transition">
+              Bắt đầu ngay
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleSelectMode(modeId) {
+      const mode = MODES_CONFIG.find(m => m.id === modeId);
+      if (!mode) return;
+      state.currentMode = modeId;
+
+      if (mode.usesParts) {
+        openModeParts(modeId);
+      } else {
+        startSession(modeId, 'all');
+      }
+    }
+
+    function openModeParts(modeId) {
+      const mode = MODES_CONFIG.find(m => m.id === modeId);
+      state.currentMode = modeId;
+      document.getElementById('partsModeTitle').textContent = `CHỌN PHẦN LÀM BÀI — ${mode.title.toUpperCase()}`;
+      document.getElementById('partsModeSubtitle').textContent = `${mode.badge}. Đang chia mặc định ${state.chunkSize} câu/phần theo thứ tự gốc.`;
+      document.getElementById('toggleShuffleOptionsParts').checked = state.shuffleOptions;
+      renderPartsGrid();
+      switchView('parts');
+    }
+
+    function setChunkSize(size) {
+      state.chunkSize = size;
+      renderPartsGrid();
+    }
+
+    function syncShuffleOption(checked) {
+      state.shuffleOptions = checked;
+    }
+
+    function renderPartsGrid() {
+      const btn45 = document.getElementById('btnSplit45');
+      const btn90 = document.getElementById('btnSplit90');
+      if (state.chunkSize === 45) {
+        btn45.className = 'px-4 py-2 text-sm font-bold rounded-lg bg-white text-indigo-700 shadow-sm transition';
+        btn90.className = 'px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      } else {
+        btn90.className = 'px-4 py-2 text-sm font-bold rounded-lg bg-white text-indigo-700 shadow-sm transition';
+        btn45.className = 'px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      }
+
+      const mode = MODES_CONFIG.find(m => m.id === state.currentMode);
+      document.getElementById('partsModeSubtitle').textContent = `${mode.badge}. Đang chia tự động ${state.chunkSize} câu/phần theo thứ tự gốc.`;
+
+      const parts = splitQuestions(state.chunkSize);
+      const total = detectQuestionCount();
+      const grid = document.getElementById('partsGrid');
+
+      const partCardsHtml = parts.map(part => {
+        const saved = loadAttemptState(state.currentMode, part.key);
+        const savedBadge = saved
+          ? `<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">Gần nhất: ${saved.correctCount}/${saved.totalQuestions} (${saved.percentage.toFixed(0)}%)</span>`
+          : `<span class="text-xs text-slate-400">Chưa làm</span>`;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-indigo-300 transition flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-base font-extrabold text-slate-900">${part.title}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">${part.count} câu</span>
+              </div>
+              <p class="text-sm text-slate-600">Câu ${part.start} – ${part.end}</p>
+              <div class="mt-3">${savedBadge}</div>
+            </div>
+            <button onclick="startSession('${state.currentMode}', '${part.key}')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white font-bold text-sm transition">
+              Bắt đầu ${part.title}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const savedAll = loadAttemptState(state.currentMode, 'all');
+      const savedAllBadge = savedAll
+        ? `<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">Gần nhất: ${savedAll.correctCount}/${savedAll.totalQuestions} (${savedAll.percentage.toFixed(0)}%)</span>`
+        : `<span class="text-xs text-indigo-200">Chưa làm</span>`;
+
+      const allCardHtml = `
+        <div class="bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-2xl p-5 shadow-md flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-base font-extrabold">Toàn bộ đề</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-bold">${total} câu</span>
+            </div>
+            <p class="text-sm text-indigo-100">Câu 1 – ${total} (đầy đủ ngân hàng)</p>
+            <div class="mt-3">${savedAllBadge}</div>
+          </div>
+          <button onclick="startSession('${state.currentMode}', 'all')" class="w-full py-2.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-sm transition">
+            Bắt đầu Toàn bộ đề
+          </button>
+        </div>
+      `;
+
+      grid.innerHTML = partCardsHtml + allCardHtml;
+    }
+
+    function startSession(modeId, scopeKey) {
+      const mode = MODES_CONFIG.find(m => m.id === modeId);
+      let rawQuestions = [];
+      let scopeLabel = 'Toàn bộ đề';
+      let rangeText = `Câu 1 – ${detectQuestionCount()}`;
+
+      if (modeId === 'mode3') {
+        rawQuestions = selectRandomQuestions(20);
+        if (!rawQuestions) {
+          return showAlert('Không đủ câu hỏi', 'Ngân hàng hiện có ít hơn 20 câu hỏi.');
+        }
+        scopeLabel = 'Ngẫu nhiên 20 câu';
+        rangeText = 'Lấy ngẫu nhiên từ toàn bộ ngân hàng';
+      } else if (modeId === 'mode5') {
+        rawQuestions = selectBalancedQuestions(30);
+        if (!rawQuestions) {
+          return showAlert('Không đủ câu hỏi', 'Ngân hàng hiện có ít hơn 30 câu hỏi.');
+        }
+        scopeLabel = 'Cân bằng 30 câu';
+        rangeText = 'Phân bố đồng đều giữa các dạng câu hỏi';
+      } else if (modeId === 'mode4') {
+        rawQuestions = [...questionBank];
+        scopeLabel = 'Thứ tự gốc PDF';
+        rangeText = `Câu 1 – ${questionBank.length} (không xáo trộn)`;
+      } else {
+        // Mode 1 & Mode 2
+        if (scopeKey === 'all') {
+          rawQuestions = getPartQuestions('all', state.chunkSize);
+          scopeLabel = 'Toàn bộ đề';
+          rangeText = `Câu 1 – ${rawQuestions.length}`;
+        } else {
+          const part = splitQuestions(state.chunkSize).find(p => p.key === scopeKey);
+          if (!part) return;
+          rawQuestions = [...part.questions];
+          scopeLabel = part.title;
+          rangeText = `Câu ${part.start} – ${part.end}`;
+        }
+        rawQuestions = shuffleQuestions(rawQuestions);
+      }
+
+      const shouldShuffleOpts = !mode.noShuffle && state.shuffleOptions;
+      state.sessionQuestions = rawQuestions.map(q =>
+        shouldShuffleOpts ? shuffleOptions(q) : { ...q, displayOptions: [...q.options] }
+      );
+
+      state.currentMode = modeId;
+      state.currentScopeKey = scopeKey;
+      state.currentScopeLabel = scopeLabel;
+      state.currentRangeText = rangeText;
+      state.attemptId = `att_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+      state.currentIndex = 0;
+      state.answers = {};
+      state.flagged = {};
+      state.submitted = false;
+
+      // Setup Quiz UI badges
+      document.getElementById('quizModeBadge').textContent = mode.shortTitle;
+      document.getElementById('quizScopeBadge').textContent = `${scopeLabel} (${state.sessionQuestions.length} câu)`;
+      document.getElementById('totalCountBadge').textContent = state.sessionQuestions.length;
+
+      const btnSubmitTop = document.getElementById('btnSubmitExamTop');
+      const btnFinishTop = document.getElementById('btnFinishPracticeTop');
+      const shuffleWrap = document.getElementById('quizShuffleToggleWrap');
+
+      if (mode.id === 'mode1') {
+        btnSubmitTop.classList.remove('hidden');
+        btnFinishTop.classList.add('hidden');
+      } else {
+        btnSubmitTop.classList.add('hidden');
+        btnFinishTop.classList.remove('hidden');
+      }
+
+      if (mode.noShuffle) {
+        shuffleWrap.classList.add('hidden');
+      } else {
+        shuffleWrap.classList.remove('hidden');
+        document.getElementById('toggleShuffleOptionsQuiz').checked = state.shuffleOptions;
+      }
+
+      renderQuestion();
+      switchView('quiz');
+    }
+
+    function handleShuffleToggleInQuiz(checked) {
+      state.shuffleOptions = checked;
+      state.sessionQuestions = state.sessionQuestions.map(q =>
+        checked ? shuffleOptions(q) : { ...q, displayOptions: [...q.options] }
+      );
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = state.sessionQuestions[state.currentIndex];
+      if (!q) return;
+      const mode = MODES_CONFIG.find(m => m.id === state.currentMode);
+      const total = state.sessionQuestions.length;
+      const chosenId = state.answers[q.id];
+      const isLocked = mode.immediateFeedback ? Boolean(chosenId) : state.submitted;
+      const answeredCount = Object.keys(state.answers).length;
+
+      document.getElementById('answeredCountBadge').textContent = answeredCount;
+      document.getElementById('currentQuestionNumber').textContent = state.currentIndex + 1;
+      document.getElementById('currentQuestionTotal').textContent = total;
+      document.getElementById('quizCategoryBadge').textContent = q.category;
+      document.getElementById('quizSourceRef').textContent = `Nguồn: ${q.sourceReference} (Câu gốc #${q.originalIndex})`;
+      document.getElementById('questionText').textContent = q.question;
+      document.getElementById('quizProgressBar').style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+
+      // Status pill
+      const statusEl = document.getElementById('currentQuestionStatus');
+      if (!chosenId) {
+        statusEl.textContent = 'Chưa trả lời';
+        statusEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600';
+      } else if (mode.immediateFeedback || state.submitted) {
+        if (chosenId === q.correctAnswer) {
+          statusEl.textContent = 'Chính xác';
+          statusEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800';
+        } else {
+          statusEl.textContent = 'Chưa đúng';
+          statusEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800';
+        }
+      } else {
+        statusEl.textContent = 'Đã chọn đáp án';
+        statusEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800';
+      }
+
+      // Flag button
+      const isFlagged = Boolean(state.flagged[q.id]);
+      const btnFlag = document.getElementById('btnFlagQuestion');
+      if (isFlagged) {
+        btnFlag.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-amber-400 bg-amber-50 text-amber-800 transition';
+        document.getElementById('btnFlagText').textContent = 'Đã đánh dấu';
+      } else {
+        btnFlag.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+        document.getElementById('btnFlagText').textContent = 'Đánh dấu xem lại';
+      }
+
+      // Options rendering
+      const labels = ['A', 'B', 'C', 'D'];
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = q.displayOptions.map((opt, idx) => {
+        const displayLabel = labels[idx] || opt.id;
+        let classes = 'option-card w-full text-left p-4 rounded-2xl border-2 flex items-start gap-3.5 ';
+        let badgeClasses = 'w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 ';
+
+        const isChosen = chosenId === opt.id;
+        const isCorrect = opt.id === q.correctAnswer;
+
+        if ((mode.immediateFeedback && chosenId) || state.submitted) {
+          classes += 'locked cursor-default ';
+          if (isCorrect) {
+            classes += 'border-emerald-500 bg-emerald-50 text-emerald-950';
+            badgeClasses += 'bg-emerald-600 text-white';
+          } else if (isChosen && !isCorrect) {
+            classes += 'border-rose-500 bg-rose-50 text-rose-950';
+            badgeClasses += 'bg-rose-600 text-white';
+          } else {
+            classes += 'border-slate-200 bg-white text-slate-500 opacity-75';
+            badgeClasses += 'bg-slate-100 text-slate-500';
+          }
+        } else {
+          if (isChosen) {
+            classes += 'border-indigo-600 bg-indigo-50 text-indigo-950 shadow-sm';
+            badgeClasses += 'bg-indigo-600 text-white';
+          } else {
+            classes += 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/30 text-slate-800';
+            badgeClasses += 'bg-slate-100 text-slate-700';
+          }
+        }
+
+        return `
+          <button onclick="selectOption('${q.id}', '${opt.id}')" ${isLocked ? 'disabled' : ''} class="${classes}">
+            <span class="${badgeClasses}">${displayLabel}</span>
+            <span class="text-sm sm:text-base font-medium leading-relaxed pt-0.5">${opt.text}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Feedback box (only in immediate feedback mode after choosing, or after submit)
+      const feedbackBox = document.getElementById('feedbackBox');
+      if ((mode.immediateFeedback && chosenId) || state.submitted) {
+        const isRight = chosenId === q.correctAnswer;
+        feedbackBox.classList.remove('hidden');
+        if (isRight) {
+          feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border border-emerald-200 bg-emerald-50 space-y-1.5 fade-in';
+          document.getElementById('feedbackHeader').innerHTML = `<span class="text-emerald-700">✓ Chính xác! Bạn đã chọn đúng đáp án.</span>`;
+        } else {
+          feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border border-rose-200 bg-rose-50 space-y-1.5 fade-in';
+          const correctDisplayIdx = q.displayOptions.findIndex(o => o.id === q.correctAnswer);
+          const correctDisplayLabel = labels[correctDisplayIdx] || q.correctAnswer;
+          document.getElementById('feedbackHeader').innerHTML = `<span class="text-rose-700">✕ Chưa chính xác. Đáp án đúng là ${correctDisplayLabel}.</span>`;
+        }
+        document.getElementById('feedbackExplanation').innerHTML = q.explanation
+          ? `<strong>Giải thích:</strong> ${q.explanation}`
+          : `<em>Không có lời giải chi tiết cho câu này.</em>`;
+      } else {
+        feedbackBox.classList.add('hidden');
+      }
+
+      // Prev / Next buttons
+      document.getElementById('btnPrev').disabled = state.currentIndex === 0;
+      document.getElementById('btnNext').disabled = state.currentIndex === total - 1;
+
+      // Update grids
+      renderQuestionGrids();
+    }
+
+    function selectOption(questionId, optionId) {
+      const mode = MODES_CONFIG.find(m => m.id === state.currentMode);
+      if (state.submitted) return;
+      if (mode.immediateFeedback && state.answers[questionId]) return; // Khóa sau lần chọn đầu
+
+      state.answers[questionId] = optionId;
+      renderQuestion();
+    }
+
+    function toggleFlagCurrent() {
+      const q = state.sessionQuestions[state.currentIndex];
+      if (!q) return;
+      state.flagged[q.id] = !state.flagged[q.id];
+      renderQuestion();
+    }
+
+    function prevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex < state.sessionQuestions.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      }
+    }
+
+    function jumpToQuestion(index) {
+      state.currentIndex = index;
+      closeQuestionNavModal();
+      renderQuestion();
+    }
+
+    function renderQuestionGrids() {
+      const mode = MODES_CONFIG.find(m => m.id === state.currentMode);
+      const html = state.sessionQuestions.map((q, idx) => {
+        const chosen = state.answers[q.id];
+        const isCurrent = idx === state.currentIndex;
+        const isFlagged = Boolean(state.flagged[q.id]);
+
+        let cls = 'w-9 h-9 rounded-xl text-xs font-bold border transition flex items-center justify-center relative ';
+        if (chosen) {
+          if (mode.immediateFeedback || state.submitted) {
+            cls += chosen === q.correctAnswer
+              ? 'bg-emerald-500 text-white border-emerald-600'
+              : 'bg-rose-500 text-white border-rose-600';
+          } else {
+            cls += 'bg-indigo-600 text-white border-indigo-700';
+          }
+        } else {
+          cls += 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+        }
+        if (isCurrent) {
+          cls += ' ring-2 ring-offset-2 ring-indigo-500';
+        }
+
+        const flagDot = isFlagged
+          ? `<span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-400 border border-white"></span>`
+          : '';
+
+        return `<button onclick="jumpToQuestion(${idx})" class="${cls}">${idx + 1}${flagDot}</button>`;
+      }).join('');
+
+      document.getElementById('inlineQuestionGrid').innerHTML = html;
+      document.getElementById('modalQuestionGrid').innerHTML = html;
+    }
+
+    function confirmSubmitExam() {
+      const unanswered = state.sessionQuestions.length - Object.keys(state.answers).length;
+      const msg = unanswered > 0
+        ? `Bạn còn ${unanswered} câu chưa trả lời. Bạn có chắc chắn muốn nộp bài và chấm điểm ngay bây giờ?`
+        : 'Bạn đã hoàn thành tất cả các câu hỏi. Xác nhận nộp bài?';
+
+      showConfirm('Xác nhận nộp bài', msg, () => {
+        state.submitted = true;
+        showResults();
+      });
+    }
+
+    function showResults() {
+      const mode = MODES_CONFIG.find(m => m.id === state.currentMode);
+      const scoreObj = calculateScore(state.sessionQuestions, state.answers);
+      saveAttemptState(state.currentMode, state.currentScopeKey, scoreObj);
+
+      document.getElementById('resModeBadge').textContent = mode.title;
+      document.getElementById('resScopeBadge').textContent = state.currentScopeLabel;
+      document.getElementById('resRangeText').textContent = `${state.currentRangeText} • Mã lượt: ${state.attemptId}`;
+
+      document.getElementById('resTotal').textContent = scoreObj.totalQuestions;
+      document.getElementById('resCorrect').textContent = scoreObj.correctCount;
+      document.getElementById('resWrong').textContent = scoreObj.wrongCount;
+      document.getElementById('resUnanswered').textContent = scoreObj.unansweredCount;
+      document.getElementById('resScore').textContent = `${scoreObj.score}/${scoreObj.totalQuestions}`;
+      document.getElementById('resPercent').textContent = `${scoreObj.percentage.toFixed(1)}%`;
+
+      const btnBackParts = document.getElementById('btnBackToPartsFromRes');
+      if (mode.usesParts) btnBackParts.classList.remove('hidden');
+      else btnBackParts.classList.add('hidden');
+
+      renderSummaryList();
+      switchView('results');
+    }
+
+    function renderSummaryList() {
+      const labels = ['A', 'B', 'C', 'D'];
+      const container = document.getElementById('summaryList');
+      container.innerHTML = state.sessionQuestions.map((q, idx) => {
+        const chosen = state.answers[q.id];
+        const isRight = chosen === q.correctAnswer;
+        const chosenIdx = q.displayOptions.findIndex(o => o.id === chosen);
+        const correctIdx = q.displayOptions.findIndex(o => o.id === q.correctAnswer);
+        const chosenText = chosen ? `${labels[chosenIdx] || chosen}. ${q.displayOptions[chosenIdx]?.text || ''}` : 'Chưa trả lời';
+        const correctText = `${labels[correctIdx] || q.correctAnswer}. ${q.displayOptions[correctIdx]?.text || ''}`;
+
+        let badge = `<span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-800">Chưa làm</span>`;
+        if (chosen) {
+          badge = isRight
+            ? `<span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800">Đúng</span>`
+            : `<span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-800">Sai</span>`;
+        }
+
+        return `
+          <div class="p-4 rounded-2xl border ${isRight ? 'border-emerald-200 bg-emerald-50/30' : chosen ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200 bg-slate-50/50'} space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-sm text-slate-900">Câu ${idx + 1}</span>
+                ${badge}
+                <span class="text-xs text-slate-500">(${q.sourceReference})</span>
+              </div>
+              <button onclick="reviewQuestionFromResult(${idx})" class="text-xs font-semibold text-indigo-600 hover:underline">Mở lại câu</button>
+            </div>
+            <p class="text-sm font-medium text-slate-900">${q.question}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+              <div class="p-2 rounded-xl bg-white border border-slate-200">
+                <span class="text-slate-500">Bạn chọn:</span>
+                <strong class="block mt-0.5 ${isRight ? 'text-emerald-700' : chosen ? 'text-rose-700' : 'text-amber-700'}">${chosenText}</strong>
+              </div>
+              <div class="p-2 rounded-xl bg-white border border-slate-200">
+                <span class="text-slate-500">Đáp án đúng:</span>
+                <strong class="block mt-0.5 text-emerald-700">${correctText}</strong>
+              </div>
+            </div>
+            ${q.explanation ? `<p class="text-xs text-slate-600 pt-1"><strong>Giải thích:</strong> ${q.explanation}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function reviewQuestionFromResult(idx) {
+      state.currentIndex = idx;
+      state.submitted = true;
+      renderQuestion();
+      switchView('quiz');
+    }
+
+    function toggleSummaryTable() {
+      const wrap = document.getElementById('summaryTableWrap');
+      wrap.classList.toggle('hidden');
+    }
+
+    function retryCurrentSession() {
+      startSession(state.currentMode, state.currentScopeKey);
+    }
+
+    // --- Modals ---
+    function openQuestionNavModal() {
+      document.getElementById('modalNav').classList.remove('hidden');
+    }
+    function closeQuestionNavModal() {
+      document.getElementById('modalNav').classList.add('hidden');
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      document.getElementById('dialogTitle').textContent = title;
+      document.getElementById('dialogMessage').textContent = message;
+      document.getElementById('dialogBtnCancel').classList.remove('hidden');
+      const btnConfirm = document.getElementById('dialogBtnConfirm');
+      btnConfirm.onclick = () => {
+        closeDialog();
+        onConfirm();
+      };
+      document.getElementById('modalDialog').classList.remove('hidden');
+    }
+
+    function showAlert(title, message) {
+      document.getElementById('dialogTitle').textContent = title;
+      document.getElementById('dialogMessage').textContent = message;
+      document.getElementById('dialogBtnCancel').classList.add('hidden');
+      document.getElementById('dialogBtnConfirm').onclick = closeDialog;
+      document.getElementById('modalDialog').classList.remove('hidden');
+    }
+
+    function closeDialog() {
+      document.getElementById('modalDialog').classList.add('hidden');
+    }
+
+    // Khởi chạy ứng dụng
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHome();
+    });
+  </script>
+</body>
+</html>
