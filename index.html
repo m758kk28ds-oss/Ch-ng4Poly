@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Hệ thống trắc nghiệm Hóa học 12 chuyên đề Polymer với 5 chế độ làm bài, chia đề 45/90 câu và lưu kết quả độc lập.">
   <title>Hệ Thống Trắc Nghiệm Hóa Học 12 - Polymer</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -17,12 +18,12 @@
           fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
             brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-              900: '#312e81'
+              50: '#f5f6f4',
+              100: '#dce7ec',
+              500: '#d69a54',
+              600: '#173b59',
+              700: '#122e46',
+              900: '#263746'
             }
           }
         }
@@ -30,13 +31,37 @@
     };
   </script>
   <style>
+    :root {
+      --color-navy: #173B59;
+      --color-navy-dark: #102A40;
+      --color-gold: #D69A54;
+      --color-canvas: #F5F6F4;
+      --color-surface: #FFFFFF;
+      --color-slate: #263746;
+      --color-pale-blue: #DCE7EC;
+      --color-border: #D5DFE5;
+    }
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
+      background-color: var(--color-canvas);
+      color: var(--color-slate);
+    }
+    .editorial-hero {
+      background: linear-gradient(135deg, var(--color-navy-dark) 0%, var(--color-navy) 62%, #234E70 100%);
+    }
+    .editorial-primary-btn {
+      background-color: var(--color-navy);
+      color: #FFFFFF;
+    }
+    .editorial-primary-btn:hover {
+      background-color: var(--color-navy-dark);
+    }
+    .editorial-gold-accent {
+      background-color: var(--color-gold);
+      color: var(--color-navy-dark);
     }
     .option-card {
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s ease, background-color 0.2s ease;
     }
     .option-card:hover:not(.locked) {
       transform: translateY(-1px);
@@ -48,33 +73,40 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--color-gold);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in, .option-card { animation: none; transition: none; }
+    }
     /* Custom scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    ::-webkit-scrollbar-track { background: var(--color-canvas); }
+    ::-webkit-scrollbar-thumb { background: #b8c7d1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #8da2b0; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+<body class="min-h-screen flex flex-col bg-[#F5F6F4] text-[#263746]">
 
   <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#DCE7EC] shadow-sm">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-200">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()" role="button" tabindex="0" aria-label="Về trang chủ hệ thống trắc nghiệm" onkeydown="if(event.key==='Enter'||event.key===' ')goHome()">
+        <div class="w-10 h-10 rounded-xl editorial-hero flex items-center justify-center text-white shadow-sm border border-[#D69A54]/40">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
           </svg>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold leading-tight text-slate-900">Hóa Học 12 • Polymer</h1>
-          <p class="text-xs text-slate-500 font-medium" id="headerBankBadge">Đang tải ngân hàng...</p>
+          <h1 class="text-base sm:text-lg font-bold leading-tight text-[#173B59]">Hóa Học 12 • Polymer</h1>
+          <p class="text-xs text-slate-600 font-medium" id="headerBankBadge">Đang tải ngân hàng...</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="goHome()" id="btnNavHome" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button onclick="goHome()" id="btnNavHome" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-[#173B59] hover:bg-[#DCE7EC]/70 rounded-xl transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
           </svg>
           Trang chủ
@@ -89,34 +121,37 @@
     <!-- VIEW: HOME -->
     <section id="viewHome" class="fade-in space-y-8">
       <!-- Hero Banner -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white p-6 sm:p-10 shadow-xl shadow-indigo-200">
+      <div class="relative overflow-hidden rounded-2xl editorial-hero text-white p-6 sm:p-10 shadow-md border border-[#173B59]">
         <div class="relative z-10 max-w-2xl">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold tracking-wide uppercase mb-4">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-[#D69A54]/50 text-xs font-semibold tracking-wide uppercase mb-4 text-[#F5F6F4]">
+            <span class="w-2 h-2 rounded-full bg-[#D69A54]"></span>
             Tự động nhận diện: <span id="heroTotalCount">0</span> câu hỏi từ PDF
           </span>
           <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-3">
             Luyện Tập & Thi Trắc Nghiệm Thông Minh
           </h2>
-          <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+          <p class="text-[#DCE7EC] text-sm sm:text-base leading-relaxed">
             Dữ liệu trích xuất trực tiếp từ tài liệu <strong class="text-white">Hoá.pdf</strong> (Câu 41–92) và <strong class="text-white">HOÁ 4.pdf</strong> (Đề 104, 18 câu trắc nghiệm kèm lời giải). Hệ thống hỗ trợ chia đề linh hoạt 45 / 90 câu và 5 chế độ làm bài độc lập.
           </p>
         </div>
-        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -right-12 -bottom-12 w-64 h-64 bg-[#D69A54]/15 rounded-full blur-2xl pointer-events-none"></div>
       </div>
 
       <!-- Category Summary Pills -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+      <div class="bg-white rounded-2xl border border-[#DCE7EC] p-4 sm:p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 class="text-sm font-bold text-slate-800">Phân bố dạng câu hỏi trong ngân hàng</h3>
-          <span class="text-xs font-medium text-slate-500">Dùng cho chế độ cân bằng 30 câu</span>
+          <h3 class="text-sm font-bold text-[#173B59]">Phân bố dạng câu hỏi trong ngân hàng</h3>
+          <span class="text-xs font-medium text-slate-600">Dùng cho chế độ cân bằng 30 câu</span>
         </div>
         <div id="categorySummaryBar" class="flex flex-wrap gap-2"></div>
       </div>
 
       <!-- 5 Modes Grid -->
       <div>
-        <h3 class="text-lg font-bold text-slate-900 mb-4">Chọn chế độ làm bài</h3>
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-[#173B59]">Chọn chế độ làm bài</h3>
+          <span class="hidden sm:inline-block h-1 w-14 rounded-full bg-[#D69A54]"></span>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="modesGrid">
           <!-- Rendered by JS -->
         </div>
@@ -125,20 +160,20 @@
 
     <!-- VIEW: PART SELECTOR (Mode 1 & Mode 2) -->
     <section id="viewParts" class="hidden fade-in space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-[#DCE7EC] shadow-sm">
         <div>
-          <button onclick="goHome()" class="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-indigo-600 mb-2 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <button onclick="goHome()" class="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-[#173B59] mb-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             Quay lại trang chủ
           </button>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900" id="partsModeTitle">CHỌN PHẦN LÀM BÀI</h2>
-          <p class="text-sm text-slate-500 mt-1" id="partsModeSubtitle">Chọn phạm vi câu hỏi cần thực hiện.</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#173B59]" id="partsModeTitle">CHỌN PHẦN LÀM BÀI</h2>
+          <p class="text-sm text-slate-600 mt-1" id="partsModeSubtitle">Chọn phạm vi câu hỏi cần thực hiện.</p>
         </div>
 
         <!-- Chunk size switcher (45 vs 90) -->
         <div class="flex flex-col items-start sm:items-end gap-2">
-          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Cách chia phần</span>
-          <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200">
+          <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Cách chia phần</span>
+          <div class="inline-flex p-1 bg-[#F5F6F4] rounded-xl border border-[#DCE7EC]">
             <button id="btnSplit45" onclick="setChunkSize(45)" class="px-4 py-2 text-sm font-semibold rounded-lg transition">
               45 câu / phần
             </button>
@@ -150,16 +185,16 @@
       </div>
 
       <!-- Shuffle options toggle for this mode -->
-      <div class="flex items-center justify-between bg-indigo-50/70 border border-indigo-100 px-4 py-3 rounded-2xl">
+      <div class="flex items-center justify-between bg-[#DCE7EC]/50 border border-[#DCE7EC] px-4 py-3 rounded-2xl">
         <div class="flex items-center gap-2.5">
-          <svg class="w-5 h-5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-5 h-5 text-[#173B59] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
-          <span class="text-sm font-medium text-indigo-950">Xáo trộn thứ tự phương án A/B/C/D</span>
+          <span class="text-sm font-medium text-[#173B59]">Xáo trộn thứ tự phương án A/B/C/D</span>
         </div>
         <label class="relative inline-flex items-center cursor-pointer">
           <input type="checkbox" id="toggleShuffleOptionsParts" class="sr-only peer" checked onchange="syncShuffleOption(this.checked)">
-          <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+          <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#173B59]"></div>
         </label>
       </div>
 
@@ -170,53 +205,53 @@
     <!-- VIEW: QUIZ INTERFACE -->
     <section id="viewQuiz" class="hidden fade-in space-y-5">
       <!-- Quiz Top Info Bar -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="bg-white rounded-2xl border border-[#DCE7EC] p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <span id="quizModeBadge" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wide">Chế độ</span>
-            <span id="quizScopeBadge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Phạm vi</span>
-            <span id="quizCategoryBadge" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold hidden sm:inline-block">Dạng bài</span>
+            <span id="quizModeBadge" class="px-2.5 py-1 rounded-lg bg-[#DCE7EC] text-[#173B59] text-xs font-bold uppercase tracking-wide">Chế độ</span>
+            <span id="quizScopeBadge" class="px-2.5 py-1 rounded-lg bg-[#F5F6F4] text-[#263746] border border-[#DCE7EC] text-xs font-semibold">Phạm vi</span>
+            <span id="quizCategoryBadge" class="px-2.5 py-1 rounded-lg bg-[#D69A54]/15 text-[#8A5A1E] text-xs font-semibold hidden sm:inline-block">Dạng bài</span>
           </div>
-          <p class="text-xs text-slate-500 mt-1.5" id="quizSourceRef">Nguồn: tk.pdf</p>
+          <p class="text-xs text-slate-600 mt-1.5" id="quizSourceRef">Nguồn: tk.pdf</p>
         </div>
 
         <div class="flex items-center gap-2 self-end sm:self-center">
-          <button onclick="openQuestionNavModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+          <button onclick="openQuestionNavModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold bg-[#F5F6F4] hover:bg-[#DCE7EC] text-[#173B59] border border-[#DCE7EC] rounded-xl transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
             Bảng câu (<span id="answeredCountBadge">0</span>/<span id="totalCountBadge">0</span>)
           </button>
-          <button id="btnSubmitExamTop" onclick="confirmSubmitExam()" class="hidden inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition">
+          <button id="btnSubmitExamTop" onclick="confirmSubmitExam()" class="hidden inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl shadow-sm transition">
             Nộp bài
           </button>
-          <button id="btnFinishPracticeTop" onclick="showResults()" class="hidden inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm transition">
+          <button id="btnFinishPracticeTop" onclick="showResults()" class="hidden inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold editorial-primary-btn text-white rounded-xl shadow-sm transition">
             Xem kết quả
           </button>
         </div>
       </div>
 
       <!-- Progress Bar -->
-      <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
-        <div id="quizProgressBar" class="bg-gradient-to-r from-indigo-500 to-violet-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+      <div class="w-full bg-[#DCE7EC] rounded-full h-2.5 overflow-hidden">
+        <div id="quizProgressBar" class="bg-gradient-to-r from-[#173B59] to-[#D69A54] h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
       </div>
 
       <!-- Question Card -->
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-white rounded-2xl border border-[#DCE7EC] shadow-sm overflow-hidden">
         <div class="p-5 sm:p-8 space-y-6">
           <div class="flex items-start justify-between gap-4">
             <div class="flex items-center gap-2.5">
-              <span class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-sm font-bold">
+              <span class="px-3 py-1.5 rounded-xl bg-[#173B59] text-white text-sm font-bold">
                 Câu <span id="currentQuestionNumber">1</span>/<span id="currentQuestionTotal">1</span>
               </span>
-              <span id="currentQuestionStatus" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">Chưa trả lời</span>
+              <span id="currentQuestionStatus" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#F5F6F4] text-slate-700 border border-[#DCE7EC]">Chưa trả lời</span>
             </div>
 
             <button id="btnFlagQuestion" onclick="toggleFlagCurrent()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/></svg>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/></svg>
               <span id="btnFlagText">Đánh dấu xem lại</span>
             </button>
           </div>
 
-          <div id="questionText" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed whitespace-pre-line"></div>
+          <div id="questionText" class="text-base sm:text-lg font-semibold text-[#263746] leading-relaxed whitespace-pre-line"></div>
 
           <!-- Options List -->
           <div id="optionsContainer" class="space-y-3"></div>
@@ -229,34 +264,34 @@
         </div>
 
         <!-- Bottom Navigation Controls -->
-        <div class="bg-slate-50 border-t border-slate-200 px-5 sm:px-8 py-4 flex items-center justify-between gap-3">
-          <button id="btnPrev" onclick="prevQuestion()" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        <div class="bg-[#F5F6F4] border-t border-[#DCE7EC] px-5 sm:px-8 py-4 flex items-center justify-between gap-3">
+          <button id="btnPrev" onclick="prevQuestion()" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-white border border-[#DCE7EC] text-[#173B59] font-semibold text-sm hover:bg-[#DCE7EC]/50 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             Câu trước
           </button>
 
-          <div class="hidden sm:flex items-center gap-2 text-xs text-slate-500">
+          <div class="hidden sm:flex items-center gap-2 text-xs text-slate-600">
             <label class="inline-flex items-center gap-1.5 cursor-pointer select-none" id="quizShuffleToggleWrap">
-              <input type="checkbox" id="toggleShuffleOptionsQuiz" class="rounded text-indigo-600 focus:ring-indigo-500" onchange="handleShuffleToggleInQuiz(this.checked)">
+              <input type="checkbox" id="toggleShuffleOptionsQuiz" class="rounded text-[#173B59] focus:ring-[#173B59]" onchange="handleShuffleToggleInQuiz(this.checked)">
               <span>Xáo trộn phương án</span>
             </label>
           </div>
 
-          <button id="btnNext" onclick="nextQuestion()" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition">
+          <button id="btnNext" onclick="nextQuestion()" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl editorial-primary-btn font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition">
             Câu tiếp theo
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
         </div>
       </div>
 
       <!-- Mini Question Grid (Desktop visible) -->
-      <div class="hidden md:block bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+      <div class="hidden md:block bg-white rounded-2xl border border-[#DCE7EC] p-4 shadow-sm">
         <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Điều hướng nhanh câu hỏi</span>
-          <div class="flex items-center gap-3 text-xs text-slate-500">
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></span> Đúng / Đã chọn</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-500 inline-block"></span> Sai</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-400 inline-block"></span> Đánh dấu</span>
+          <span class="text-xs font-bold text-[#173B59] uppercase tracking-wider">Điều hướng nhanh câu hỏi</span>
+          <div class="flex items-center gap-3 text-xs text-slate-600">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-600 inline-block"></span> Đúng / Đã chọn</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-600 inline-block"></span> Sai</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#D69A54] inline-block"></span> Đánh dấu</span>
           </div>
         </div>
         <div id="inlineQuestionGrid" class="flex flex-wrap gap-2"></div>
@@ -265,55 +300,55 @@
 
     <!-- VIEW: RESULTS -->
     <section id="viewResults" class="hidden fade-in space-y-6">
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="bg-gradient-to-r from-indigo-600 to-violet-600 p-6 sm:p-8 text-white">
+      <div class="bg-white rounded-2xl border border-[#DCE7EC] shadow-sm overflow-hidden">
+        <div class="editorial-hero p-6 sm:p-8 text-white">
           <div class="flex flex-wrap items-center gap-2 mb-2">
-            <span id="resModeBadge" class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wide">Chế độ</span>
-            <span id="resScopeBadge" class="px-3 py-1 rounded-full bg-white/20 text-xs font-semibold">Phạm vi</span>
+            <span id="resModeBadge" class="px-3 py-1 rounded-full bg-white/15 border border-[#D69A54]/40 text-xs font-bold uppercase tracking-wide">Chế độ</span>
+            <span id="resScopeBadge" class="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold">Phạm vi</span>
           </div>
           <h2 class="text-2xl sm:text-3xl font-extrabold">Kết quả làm bài</h2>
-          <p class="text-indigo-100 text-sm mt-1" id="resRangeText">Khoảng câu hỏi</p>
+          <p class="text-[#DCE7EC] text-sm mt-1" id="resRangeText">Khoảng câu hỏi</p>
         </div>
 
         <div class="p-6 sm:p-8">
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mb-8">
-            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-              <div class="text-xs font-semibold text-slate-500 uppercase">Tổng số câu</div>
-              <div class="text-2xl font-extrabold text-slate-900 mt-1" id="resTotal">0</div>
+            <div class="p-4 rounded-2xl bg-[#F5F6F4] border border-[#DCE7EC] text-center">
+              <div class="text-xs font-semibold text-slate-600 uppercase">Tổng số câu</div>
+              <div class="text-2xl font-extrabold text-[#173B59] mt-1" id="resTotal">0</div>
             </div>
             <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
-              <div class="text-xs font-semibold text-emerald-700 uppercase">Câu đúng</div>
-              <div class="text-2xl font-extrabold text-emerald-700 mt-1" id="resCorrect">0</div>
+              <div class="text-xs font-semibold text-emerald-800 uppercase">Câu đúng</div>
+              <div class="text-2xl font-extrabold text-emerald-800 mt-1" id="resCorrect">0</div>
             </div>
             <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-center">
-              <div class="text-xs font-semibold text-rose-700 uppercase">Câu sai</div>
-              <div class="text-2xl font-extrabold text-rose-700 mt-1" id="resWrong">0</div>
+              <div class="text-xs font-semibold text-rose-800 uppercase">Câu sai</div>
+              <div class="text-2xl font-extrabold text-rose-800 mt-1" id="resWrong">0</div>
             </div>
             <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center">
-              <div class="text-xs font-semibold text-amber-700 uppercase">Chưa làm</div>
-              <div class="text-2xl font-extrabold text-amber-700 mt-1" id="resUnanswered">0</div>
+              <div class="text-xs font-semibold text-amber-800 uppercase">Chưa làm</div>
+              <div class="text-2xl font-extrabold text-amber-800 mt-1" id="resUnanswered">0</div>
             </div>
-            <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-center">
-              <div class="text-xs font-semibold text-indigo-700 uppercase">Tổng điểm</div>
-              <div class="text-2xl font-extrabold text-indigo-700 mt-1" id="resScore">0</div>
+            <div class="p-4 rounded-2xl bg-[#DCE7EC]/60 border border-[#173B59]/20 text-center">
+              <div class="text-xs font-semibold text-[#173B59] uppercase">Tổng điểm</div>
+              <div class="text-2xl font-extrabold text-[#173B59] mt-1" id="resScore">0</div>
             </div>
-            <div class="p-4 rounded-2xl bg-violet-50 border border-violet-200 text-center">
-              <div class="text-xs font-semibold text-violet-700 uppercase">Chính xác</div>
-              <div class="text-2xl font-extrabold text-violet-700 mt-1" id="resPercent">0%</div>
+            <div class="p-4 rounded-2xl bg-[#D69A54]/15 border border-[#D69A54]/40 text-center">
+              <div class="text-xs font-semibold text-[#8A5A1E] uppercase">Chính xác</div>
+              <div class="text-2xl font-extrabold text-[#8A5A1E] mt-1" id="resPercent">0%</div>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
-            <button onclick="retryCurrentSession()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
+            <button onclick="retryCurrentSession()" class="px-5 py-2.5 rounded-xl editorial-primary-btn font-bold text-sm shadow-sm transition">
               Làm lại lượt mới
             </button>
-            <button id="btnBackToPartsFromRes" onclick="openModeParts(state.currentMode)" class="hidden px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
+            <button id="btnBackToPartsFromRes" onclick="openModeParts(state.currentMode)" class="hidden px-5 py-2.5 rounded-xl bg-white border border-[#DCE7EC] hover:bg-[#F5F6F4] text-[#173B59] font-semibold text-sm transition">
               Chọn phần khác
             </button>
-            <button onclick="toggleSummaryTable()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">
+            <button onclick="toggleSummaryTable()" class="px-5 py-2.5 rounded-xl bg-[#DCE7EC]/70 hover:bg-[#DCE7EC] text-[#173B59] font-semibold text-sm transition">
               Mở / Đóng bảng tổng hợp câu hỏi
             </button>
-            <button onclick="goHome()" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
+            <button onclick="goHome()" class="px-5 py-2.5 rounded-xl bg-white border border-[#DCE7EC] hover:bg-[#F5F6F4] text-[#263746] font-semibold text-sm transition">
               Về trang chủ
             </button>
           </div>
@@ -321,8 +356,8 @@
       </div>
 
       <!-- Review Table / List -->
-      <div id="summaryTableWrap" class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-        <h3 class="text-lg font-bold text-slate-900">Chi tiết từng câu hỏi</h3>
+      <div id="summaryTableWrap" class="bg-white rounded-2xl border border-[#DCE7EC] p-5 sm:p-6 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold text-[#173B59]">Chi tiết từng câu hỏi</h3>
         <div id="summaryList" class="space-y-4"></div>
       </div>
     </section>
@@ -330,12 +365,12 @@
   </main>
 
   <!-- Modal: Question Navigator (Mobile/Tablet) -->
-  <div id="modalNav" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[85vh] flex flex-col overflow-hidden fade-in">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-bold text-slate-900">Danh sách câu hỏi</h3>
-        <button onclick="closeQuestionNavModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+  <div id="modalNav" class="hidden fixed inset-0 z-50 bg-[#173B59]/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="modalNavTitle">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[85vh] flex flex-col overflow-hidden fade-in border border-[#DCE7EC]">
+      <div class="px-5 py-4 border-b border-[#DCE7EC] flex items-center justify-between">
+        <h3 id="modalNavTitle" class="font-bold text-[#173B59]">Danh sách câu hỏi</h3>
+        <button onclick="closeQuestionNavModal()" class="p-1.5 rounded-lg hover:bg-[#F5F6F4] text-slate-600" aria-label="Đóng bảng câu hỏi">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
       <div class="p-5 overflow-y-auto">
@@ -345,19 +380,19 @@
   </div>
 
   <!-- Modal: Custom Confirm / Alert Dialog (No native alert/confirm) -->
-  <div id="modalDialog" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6 space-y-4 fade-in">
-      <h3 id="dialogTitle" class="text-lg font-bold text-slate-900">Xác nhận</h3>
+  <div id="modalDialog" class="hidden fixed inset-0 z-50 bg-[#173B59]/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 space-y-4 fade-in border border-[#DCE7EC]">
+      <h3 id="dialogTitle" class="text-lg font-bold text-[#173B59]">Xác nhận</h3>
       <p id="dialogMessage" class="text-sm text-slate-600 leading-relaxed"></p>
       <div class="flex items-center justify-end gap-2.5 pt-2">
-        <button id="dialogBtnCancel" onclick="closeDialog()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">Hủy</button>
-        <button id="dialogBtnConfirm" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">Đồng ý</button>
+        <button id="dialogBtnCancel" onclick="closeDialog()" class="px-4 py-2 rounded-xl bg-[#F5F6F4] hover:bg-[#DCE7EC] text-[#263746] font-semibold text-sm transition">Hủy</button>
+        <button id="dialogBtnConfirm" class="px-4 py-2 rounded-xl editorial-primary-btn font-bold text-sm transition">Đồng ý</button>
       </div>
     </div>
   </div>
 
-  <footer class="border-t border-slate-200 bg-white py-5 mt-8">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-500">
+  <footer class="border-t border-[#DCE7EC] bg-white py-5 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-600">
       Hệ thống trắc nghiệm Hóa học 12 – Dữ liệu trích xuất từ file PDF đính kèm • Chạy độc lập hoàn toàn trên trình duyệt.
     </div>
   </footer>
@@ -365,7 +400,7 @@
   <script>
     /*************************************************************************
      * 1. NGÂN HÀNG DỮ LIỆU GỐC BẤT BIẾN (TRÍCH XUẤT TỪ HOÁ.PDF & HOÁ 4.PDF)
-     *    Tổng cộng: 70 câu hỏi trắc nghiệm có đáp án xác thực từ bảng đáp án.
+     *    Tổng cộng: 69 câu hỏi trắc nghiệm có đáp án xác thực từ bảng đáp án.
      *************************************************************************/
     const RAW_QUESTION_BANK = [
       // --- Từ file Hoá.pdf (Câu 41 -> 92, trừ câu 44 không có trong PDF) ---
@@ -442,7 +477,6 @@
       { id: "q069", originalIndex: 69, category: "Bài tập & Đếm", question: "Cần bao nhiêu tấn vinyl cyanide để điều chế 1,2 tấn tơ nitron? Biết hiệu suất của phản ứng trùng hợp là 60%.", options: [{ id: "A", text: "1,20." }, { id: "B", text: "2,00." }, { id: "C", text: "0,72." }, { id: "D", text: "1,60." }], correctAnswer: "B", explanation: "Khối lượng vinyl cyanide = 1,2 / 0,60 = 2,00 tấn.", sourceReference: "Câu 18 - Đề 104 (HOÁ 4.pdf)" }
     ];
 
-    // Đóng băng ngân hàng gốc để đảm bảo tính bất biến
     const questionBank = Object.freeze(RAW_QUESTION_BANK.map(q => Object.freeze({ ...q, options: Object.freeze(q.options.map(o => Object.freeze({ ...o }))) })));
 
     /*************************************************************************
@@ -455,8 +489,8 @@
         shortTitle: 'Thi trắc nghiệm',
         badge: 'Chấm điểm sau khi nộp',
         desc: 'Chọn phần (45/90 câu) hoặc toàn bộ đề. Không hiện đáp án khi làm bài, được đổi đáp án trước khi nộp.',
-        color: 'from-indigo-600 to-blue-600',
-        lightBg: 'bg-indigo-50 text-indigo-700',
+        color: 'from-[#173B59] to-[#26547C]',
+        lightBg: 'bg-[#DCE7EC] text-[#173B59]',
         usesParts: true,
         immediateFeedback: false,
         fixedCount: null
@@ -467,8 +501,8 @@
         shortTitle: 'Luyện tập toàn bộ',
         badge: 'Hiện đáp án ngay',
         desc: 'Chia phần linh hoạt 45/90 câu giống chế độ thi. Chọn đáp án hiện đúng/sai & lời giải ngay, khóa sau lần chọn đầu.',
-        color: 'from-emerald-600 to-teal-600',
-        lightBg: 'bg-emerald-50 text-emerald-700',
+        color: 'from-emerald-700 to-teal-700',
+        lightBg: 'bg-emerald-50 text-emerald-800',
         usesParts: true,
         immediateFeedback: true,
         fixedCount: null
@@ -479,8 +513,8 @@
         shortTitle: 'Nhanh 20 câu',
         badge: 'Ngẫu nhiên toàn ngân hàng',
         desc: 'Mỗi lượt chọn ngẫu nhiên đúng 20 câu không trùng lặp từ toàn bộ ngân hàng câu hỏi.',
-        color: 'from-amber-500 to-orange-600',
-        lightBg: 'bg-amber-50 text-amber-700',
+        color: 'from-[#B57933] to-[#D69A54]',
+        lightBg: 'bg-[#D69A54]/15 text-[#8A5A1E]',
         usesParts: false,
         immediateFeedback: true,
         fixedCount: 20
@@ -491,8 +525,8 @@
         shortTitle: 'Thứ tự gốc PDF',
         badge: 'Không xáo trộn',
         desc: 'Giữ nguyên chính xác thứ tự câu hỏi và phương án A, B, C, D như trong tài liệu gốc.',
-        color: 'from-slate-700 to-slate-900',
-        lightBg: 'bg-slate-100 text-slate-700',
+        color: 'from-[#263746] to-[#3B5164]',
+        lightBg: 'bg-[#F5F6F4] text-[#263746] border border-[#DCE7EC]',
         usesParts: false,
         immediateFeedback: true,
         fixedCount: null,
@@ -504,8 +538,8 @@
         shortTitle: 'Cân bằng 30 câu',
         badge: 'Phân bố đồng đều dạng bài',
         desc: 'Chọn ngẫu nhiên 30 câu phân bố hợp lý giữa các dạng bài, hạn chế lặp lại câu của lượt gần nhất.',
-        color: 'from-violet-600 to-fuchsia-600',
-        lightBg: 'bg-violet-50 text-violet-700',
+        color: 'from-[#102A40] to-[#3D5A73]',
+        lightBg: 'bg-[#DCE7EC]/80 text-[#102A40]',
         usesParts: false,
         immediateFeedback: true,
         fixedCount: 30
@@ -524,10 +558,10 @@
       currentScopeLabel: '',
       currentRangeText: '',
       attemptId: null,
-      sessionQuestions: [], // Mảng câu hỏi bản sao cho lượt làm bài hiện tại
+      sessionQuestions: [],
       currentIndex: 0,
-      answers: {}, // { [questionId]: optionId }
-      flagged: {}, // { [questionId]: boolean }
+      answers: {},
+      flagged: {},
       submitted: false,
       summaryExpanded: true
     };
@@ -538,15 +572,12 @@
     };
 
     /*************************************************************************
-     * 4. CÁC HÀM XỬ LÝ DỮ LIỆU & THUẬT TOÁN (TÁCH RỜI RÕ RÀNG)
+     * 4. CÁC HÀM XỬ LÝ DỮ LIỆU & THUẬT TOÁN
      *************************************************************************/
-
-    /** Nhận diện tổng số câu hỏi thực tế trong ngân hàng */
     function detectQuestionCount() {
       return questionBank.length;
     }
 
-    /** Chia ngân hàng thành các phần liên tiếp theo originalIndex */
     function splitQuestions(size = 45) {
       const total = detectQuestionCount();
       const parts = [];
@@ -572,7 +603,6 @@
       return parts;
     }
 
-    /** Lấy danh sách câu hỏi theo phạm vi (phần cụ thể hoặc toàn bộ) */
     function getPartQuestions(scopeKey, size = 45) {
       if (scopeKey === 'all') {
         return [...questionBank];
@@ -582,7 +612,6 @@
       return found ? [...found.questions] : [];
     }
 
-    /** Xáo trộn mảng bằng thuật toán Fisher-Yates (không làm biến đổi mảng gốc) */
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -592,12 +621,10 @@
       return copy;
     }
 
-    /** Xáo trộn thứ tự câu hỏi */
     function shuffleQuestions(questions) {
       return shuffleArray(questions);
     }
 
-    /** Xáo trộn phương án A/B/C/D nhưng giữ nguyên ID để đối chiếu đáp án đúng */
     function shuffleOptions(questionObj) {
       return {
         ...questionObj,
@@ -605,13 +632,11 @@
       };
     }
 
-    /** Chọn ngẫu nhiên N câu không trùng lặp từ toàn bộ ngân hàng */
     function selectRandomQuestions(count) {
       if (questionBank.length < count) return null;
       return shuffleArray(questionBank).slice(0, count);
     }
 
-    /** Chọn 30 câu phân bố đồng đều theo dạng bài & hạn chế lặp lại lượt gần nhất */
     function selectBalancedQuestions(count = 30) {
       if (questionBank.length < count) return null;
 
@@ -623,7 +648,6 @@
       }
       const lastIdSet = new Set(lastIds);
 
-      // Gom nhóm theo category
       const groups = {};
       questionBank.forEach(q => {
         if (!groups[q.category]) groups[q.category] = [];
@@ -633,7 +657,6 @@
       const categories = Object.keys(groups);
       const total = questionBank.length;
 
-      // Tính số lượng câu phân bổ cho từng nhóm theo tỷ lệ thực tế
       const allocation = {};
       let allocated = 0;
       const remainders = [];
@@ -646,7 +669,6 @@
         remainders.push({ cat, rem: exact - base });
       });
 
-      // Phân bổ phần dư để tổng đúng bằng count
       remainders.sort((a, b) => b.rem - a.rem);
       let idx = 0;
       while (allocated < count && idx < remainders.length * 2) {
@@ -658,7 +680,6 @@
         idx++;
       }
 
-      // Chọn ngẫu nhiên trong từng nhóm, ưu tiên câu chưa xuất hiện ở lượt gần nhất
       const selected = [];
       categories.forEach(cat => {
         const need = allocation[cat];
@@ -668,7 +689,6 @@
         selected.push(...combined.slice(0, need));
       });
 
-      // Lưu lại danh sách ID lượt này để hạn chế lặp ở lượt tiếp theo
       try {
         localStorage.setItem(STORAGE_KEYS.LAST_MODE5_IDS, JSON.stringify(selected.map(q => q.id)));
       } catch (e) {}
@@ -676,7 +696,6 @@
       return shuffleQuestions(selected);
     }
 
-    /** Tính điểm và tỷ lệ chính xác theo đúng mẫu số của phạm vi */
     function calculateScore(sessionQuestions, answers) {
       const totalQuestions = sessionQuestions.length;
       let correctCount = 0;
@@ -705,7 +724,6 @@
       };
     }
 
-    /** Lưu kết quả từng phần độc lập vào localStorage */
     function saveAttemptState(modeId, scopeKey, scoreObj) {
       try {
         const allResults = JSON.parse(localStorage.getItem(STORAGE_KEYS.RESULTS) || '{}');
@@ -723,7 +741,6 @@
       } catch (e) {}
     }
 
-    /** Tải kết quả đã lưu của một phần */
     function loadAttemptState(modeId, scopeKey) {
       try {
         const allResults = JSON.parse(localStorage.getItem(STORAGE_KEYS.RESULTS) || '{}');
@@ -764,29 +781,27 @@
       document.getElementById('headerBankBadge').textContent = `Ngân hàng thực tế: ${total} câu hỏi`;
       document.getElementById('heroTotalCount').textContent = total;
 
-      // Render category pills
       const catCounts = {};
       questionBank.forEach(q => { catCounts[q.category] = (catCounts[q.category] || 0) + 1; });
       const catBar = document.getElementById('categorySummaryBar');
       catBar.innerHTML = Object.entries(catCounts).map(([cat, count]) => `
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700">
-          <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-          ${cat}: <strong class="text-slate-900">${count} câu</strong>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F5F6F4] border border-[#DCE7EC] text-xs font-medium text-[#263746]">
+          <span class="w-2 h-2 rounded-full bg-[#D69A54]"></span>
+          ${cat}: <strong class="text-[#173B59]">${count} câu</strong>
         </span>
       `).join('');
 
-      // Render 5 mode cards
       const grid = document.getElementById('modesGrid');
       grid.innerHTML = MODES_CONFIG.map(mode => {
         const countLabel = mode.fixedCount ? `${mode.fixedCount} câu` : `${total} câu`;
         return `
-          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-indigo-200 transition flex flex-col justify-between gap-5">
+          <div class="bg-white rounded-2xl border border-[#DCE7EC] p-6 shadow-sm hover:shadow-md hover:border-[#173B59]/40 transition flex flex-col justify-between gap-5">
             <div class="space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${mode.lightBg}">${mode.badge}</span>
-                <span class="text-xs font-bold text-slate-500">${countLabel}</span>
+                <span class="text-xs font-bold text-slate-600">${countLabel}</span>
               </div>
-              <h4 class="text-lg font-extrabold text-slate-900">${mode.title}</h4>
+              <h4 class="text-lg font-extrabold text-[#173B59]">${mode.title}</h4>
               <p class="text-sm text-slate-600 leading-relaxed">${mode.desc}</p>
             </div>
             <button onclick="handleSelectMode('${mode.id}')" class="w-full py-3 rounded-xl bg-gradient-to-r ${mode.color} text-white font-bold text-sm shadow-sm hover:opacity-95 active:scale-[0.99] transition">
@@ -832,11 +847,11 @@
       const btn45 = document.getElementById('btnSplit45');
       const btn90 = document.getElementById('btnSplit90');
       if (state.chunkSize === 45) {
-        btn45.className = 'px-4 py-2 text-sm font-bold rounded-lg bg-white text-indigo-700 shadow-sm transition';
-        btn90.className = 'px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+        btn45.className = 'px-4 py-2 text-sm font-bold rounded-lg bg-white text-[#173B59] shadow-sm transition';
+        btn90.className = 'px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-[#173B59] transition';
       } else {
-        btn90.className = 'px-4 py-2 text-sm font-bold rounded-lg bg-white text-indigo-700 shadow-sm transition';
-        btn45.className = 'px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+        btn90.className = 'px-4 py-2 text-sm font-bold rounded-lg bg-white text-[#173B59] shadow-sm transition';
+        btn45.className = 'px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-[#173B59] transition';
       }
 
       const mode = MODES_CONFIG.find(m => m.id === state.currentMode);
@@ -849,20 +864,20 @@
       const partCardsHtml = parts.map(part => {
         const saved = loadAttemptState(state.currentMode, part.key);
         const savedBadge = saved
-          ? `<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">Gần nhất: ${saved.correctCount}/${saved.totalQuestions} (${saved.percentage.toFixed(0)}%)</span>`
-          : `<span class="text-xs text-slate-400">Chưa làm</span>`;
+          ? `<span class="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">Gần nhất: ${saved.correctCount}/${saved.totalQuestions} (${saved.percentage.toFixed(0)}%)</span>`
+          : `<span class="text-xs text-slate-500">Chưa làm</span>`;
 
         return `
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-indigo-300 transition flex flex-col justify-between gap-4">
+          <div class="bg-white rounded-2xl border border-[#DCE7EC] p-5 shadow-sm hover:border-[#173B59]/40 transition flex flex-col justify-between gap-4">
             <div>
               <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="text-base font-extrabold text-slate-900">${part.title}</span>
-                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">${part.count} câu</span>
+                <span class="text-base font-extrabold text-[#173B59]">${part.title}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-[#DCE7EC] text-[#173B59] text-xs font-bold">${part.count} câu</span>
               </div>
               <p class="text-sm text-slate-600">Câu ${part.start} – ${part.end}</p>
               <div class="mt-3">${savedBadge}</div>
             </div>
-            <button onclick="startSession('${state.currentMode}', '${part.key}')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white font-bold text-sm transition">
+            <button onclick="startSession('${state.currentMode}', '${part.key}')" class="w-full py-2.5 rounded-xl editorial-primary-btn font-bold text-sm transition">
               Bắt đầu ${part.title}
             </button>
           </div>
@@ -871,20 +886,20 @@
 
       const savedAll = loadAttemptState(state.currentMode, 'all');
       const savedAllBadge = savedAll
-        ? `<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">Gần nhất: ${savedAll.correctCount}/${savedAll.totalQuestions} (${savedAll.percentage.toFixed(0)}%)</span>`
-        : `<span class="text-xs text-indigo-200">Chưa làm</span>`;
+        ? `<span class="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">Gần nhất: ${savedAll.correctCount}/${savedAll.totalQuestions} (${savedAll.percentage.toFixed(0)}%)</span>`
+        : `<span class="text-xs text-[#DCE7EC]">Chưa làm</span>`;
 
       const allCardHtml = `
-        <div class="bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-2xl p-5 shadow-md flex flex-col justify-between gap-4">
+        <div class="editorial-hero text-white rounded-2xl p-5 shadow-md flex flex-col justify-between gap-4 border border-[#D69A54]/40">
           <div>
             <div class="flex items-center justify-between gap-2 mb-2">
               <span class="text-base font-extrabold">Toàn bộ đề</span>
-              <span class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-bold">${total} câu</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/15 text-white text-xs font-bold">${total} câu</span>
             </div>
-            <p class="text-sm text-indigo-100">Câu 1 – ${total} (đầy đủ ngân hàng)</p>
+            <p class="text-sm text-[#DCE7EC]">Câu 1 – ${total} (đầy đủ ngân hàng)</p>
             <div class="mt-3">${savedAllBadge}</div>
           </div>
-          <button onclick="startSession('${state.currentMode}', 'all')" class="w-full py-2.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-sm transition">
+          <button onclick="startSession('${state.currentMode}', 'all')" class="w-full py-2.5 rounded-xl editorial-gold-accent hover:opacity-95 font-bold text-sm transition">
             Bắt đầu Toàn bộ đề
           </button>
         </div>
@@ -918,7 +933,6 @@
         scopeLabel = 'Thứ tự gốc PDF';
         rangeText = `Câu 1 – ${questionBank.length} (không xáo trộn)`;
       } else {
-        // Mode 1 & Mode 2
         if (scopeKey === 'all') {
           rawQuestions = getPartQuestions('all', state.chunkSize);
           scopeLabel = 'Toàn bộ đề';
@@ -948,7 +962,6 @@
       state.flagged = {};
       state.submitted = false;
 
-      // Setup Quiz UI badges
       document.getElementById('quizModeBadge').textContent = mode.shortTitle;
       document.getElementById('quizScopeBadge').textContent = `${scopeLabel} (${state.sessionQuestions.length} câu)`;
       document.getElementById('totalCountBadge').textContent = state.sessionQuestions.length;
@@ -1001,11 +1014,10 @@
       document.getElementById('questionText').textContent = q.question;
       document.getElementById('quizProgressBar').style.width = `${((state.currentIndex + 1) / total) * 100}%`;
 
-      // Status pill
       const statusEl = document.getElementById('currentQuestionStatus');
       if (!chosenId) {
         statusEl.textContent = 'Chưa trả lời';
-        statusEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600';
+        statusEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#F5F6F4] text-slate-700 border border-[#DCE7EC]';
       } else if (mode.immediateFeedback || state.submitted) {
         if (chosenId === q.correctAnswer) {
           statusEl.textContent = 'Chính xác';
@@ -1016,21 +1028,19 @@
         }
       } else {
         statusEl.textContent = 'Đã chọn đáp án';
-        statusEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800';
+        statusEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#DCE7EC] text-[#173B59]';
       }
 
-      // Flag button
       const isFlagged = Boolean(state.flagged[q.id]);
       const btnFlag = document.getElementById('btnFlagQuestion');
       if (isFlagged) {
-        btnFlag.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-amber-400 bg-amber-50 text-amber-800 transition';
+        btnFlag.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#D69A54] bg-[#D69A54]/15 text-[#8A5A1E] transition';
         document.getElementById('btnFlagText').textContent = 'Đã đánh dấu';
       } else {
-        btnFlag.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+        btnFlag.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#DCE7EC] bg-white text-slate-700 hover:bg-[#F5F6F4] transition';
         document.getElementById('btnFlagText').textContent = 'Đánh dấu xem lại';
       }
 
-      // Options rendering
       const labels = ['A', 'B', 'C', 'D'];
       const optionsContainer = document.getElementById('optionsContainer');
       optionsContainer.innerHTML = q.displayOptions.map((opt, idx) => {
@@ -1044,22 +1054,22 @@
         if ((mode.immediateFeedback && chosenId) || state.submitted) {
           classes += 'locked cursor-default ';
           if (isCorrect) {
-            classes += 'border-emerald-500 bg-emerald-50 text-emerald-950';
-            badgeClasses += 'bg-emerald-600 text-white';
+            classes += 'border-emerald-600 bg-emerald-50 text-emerald-950';
+            badgeClasses += 'bg-emerald-700 text-white';
           } else if (isChosen && !isCorrect) {
-            classes += 'border-rose-500 bg-rose-50 text-rose-950';
-            badgeClasses += 'bg-rose-600 text-white';
+            classes += 'border-rose-600 bg-rose-50 text-rose-950';
+            badgeClasses += 'bg-rose-700 text-white';
           } else {
-            classes += 'border-slate-200 bg-white text-slate-500 opacity-75';
-            badgeClasses += 'bg-slate-100 text-slate-500';
+            classes += 'border-[#DCE7EC] bg-white text-slate-500 opacity-75';
+            badgeClasses += 'bg-[#F5F6F4] text-slate-500';
           }
         } else {
           if (isChosen) {
-            classes += 'border-indigo-600 bg-indigo-50 text-indigo-950 shadow-sm';
-            badgeClasses += 'bg-indigo-600 text-white';
+            classes += 'border-[#173B59] bg-[#DCE7EC]/50 text-[#173B59] shadow-sm';
+            badgeClasses += 'bg-[#173B59] text-white';
           } else {
-            classes += 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/30 text-slate-800';
-            badgeClasses += 'bg-slate-100 text-slate-700';
+            classes += 'border-[#DCE7EC] bg-white hover:border-[#173B59]/50 hover:bg-[#F5F6F4] text-[#263746]';
+            badgeClasses += 'bg-[#F5F6F4] text-[#173B59] border border-[#DCE7EC]';
           }
         }
 
@@ -1071,19 +1081,18 @@
         `;
       }).join('');
 
-      // Feedback box (only in immediate feedback mode after choosing, or after submit)
       const feedbackBox = document.getElementById('feedbackBox');
       if ((mode.immediateFeedback && chosenId) || state.submitted) {
         const isRight = chosenId === q.correctAnswer;
         feedbackBox.classList.remove('hidden');
         if (isRight) {
           feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border border-emerald-200 bg-emerald-50 space-y-1.5 fade-in';
-          document.getElementById('feedbackHeader').innerHTML = `<span class="text-emerald-700">✓ Chính xác! Bạn đã chọn đúng đáp án.</span>`;
+          document.getElementById('feedbackHeader').innerHTML = `<span class="text-emerald-800">✓ Chính xác! Bạn đã chọn đúng đáp án.</span>`;
         } else {
           feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border border-rose-200 bg-rose-50 space-y-1.5 fade-in';
           const correctDisplayIdx = q.displayOptions.findIndex(o => o.id === q.correctAnswer);
           const correctDisplayLabel = labels[correctDisplayIdx] || q.correctAnswer;
-          document.getElementById('feedbackHeader').innerHTML = `<span class="text-rose-700">✕ Chưa chính xác. Đáp án đúng là ${correctDisplayLabel}.</span>`;
+          document.getElementById('feedbackHeader').innerHTML = `<span class="text-rose-800">✕ Chưa chính xác. Đáp án đúng là ${correctDisplayLabel}.</span>`;
         }
         document.getElementById('feedbackExplanation').innerHTML = q.explanation
           ? `<strong>Giải thích:</strong> ${q.explanation}`
@@ -1092,18 +1101,16 @@
         feedbackBox.classList.add('hidden');
       }
 
-      // Prev / Next buttons
       document.getElementById('btnPrev').disabled = state.currentIndex === 0;
       document.getElementById('btnNext').disabled = state.currentIndex === total - 1;
 
-      // Update grids
       renderQuestionGrids();
     }
 
     function selectOption(questionId, optionId) {
       const mode = MODES_CONFIG.find(m => m.id === state.currentMode);
       if (state.submitted) return;
-      if (mode.immediateFeedback && state.answers[questionId]) return; // Khóa sau lần chọn đầu
+      if (mode.immediateFeedback && state.answers[questionId]) return;
 
       state.answers[questionId] = optionId;
       renderQuestion();
@@ -1147,20 +1154,20 @@
         if (chosen) {
           if (mode.immediateFeedback || state.submitted) {
             cls += chosen === q.correctAnswer
-              ? 'bg-emerald-500 text-white border-emerald-600'
-              : 'bg-rose-500 text-white border-rose-600';
+              ? 'bg-emerald-700 text-white border-emerald-800'
+              : 'bg-rose-700 text-white border-rose-800';
           } else {
-            cls += 'bg-indigo-600 text-white border-indigo-700';
+            cls += 'bg-[#173B59] text-white border-[#102A40]';
           }
         } else {
-          cls += 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+          cls += 'bg-white text-[#263746] border-[#DCE7EC] hover:bg-[#F5F6F4]';
         }
         if (isCurrent) {
-          cls += ' ring-2 ring-offset-2 ring-indigo-500';
+          cls += ' ring-2 ring-offset-2 ring-[#D69A54]';
         }
 
         const flagDot = isFlagged
-          ? `<span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-400 border border-white"></span>`
+          ? `<span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#D69A54] border border-white"></span>`
           : '';
 
         return `<button onclick="jumpToQuestion(${idx})" class="${cls}">${idx + 1}${flagDot}</button>`;
@@ -1225,24 +1232,24 @@
         }
 
         return `
-          <div class="p-4 rounded-2xl border ${isRight ? 'border-emerald-200 bg-emerald-50/30' : chosen ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200 bg-slate-50/50'} space-y-2">
+          <div class="p-4 rounded-2xl border ${isRight ? 'border-emerald-200 bg-emerald-50/30' : chosen ? 'border-rose-200 bg-rose-50/30' : 'border-[#DCE7EC] bg-[#F5F6F4]/60'} space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="font-extrabold text-sm text-slate-900">Câu ${idx + 1}</span>
+                <span class="font-extrabold text-sm text-[#173B59]">Câu ${idx + 1}</span>
                 ${badge}
-                <span class="text-xs text-slate-500">(${q.sourceReference})</span>
+                <span class="text-xs text-slate-600">(${q.sourceReference})</span>
               </div>
-              <button onclick="reviewQuestionFromResult(${idx})" class="text-xs font-semibold text-indigo-600 hover:underline">Mở lại câu</button>
+              <button onclick="reviewQuestionFromResult(${idx})" class="text-xs font-semibold text-[#173B59] hover:underline">Mở lại câu</button>
             </div>
-            <p class="text-sm font-medium text-slate-900">${q.question}</p>
+            <p class="text-sm font-medium text-[#263746]">${q.question}</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
-              <div class="p-2 rounded-xl bg-white border border-slate-200">
-                <span class="text-slate-500">Bạn chọn:</span>
-                <strong class="block mt-0.5 ${isRight ? 'text-emerald-700' : chosen ? 'text-rose-700' : 'text-amber-700'}">${chosenText}</strong>
+              <div class="p-2 rounded-xl bg-white border border-[#DCE7EC]">
+                <span class="text-slate-600">Bạn chọn:</span>
+                <strong class="block mt-0.5 ${isRight ? 'text-emerald-800' : chosen ? 'text-rose-800' : 'text-amber-800'}">${chosenText}</strong>
               </div>
-              <div class="p-2 rounded-xl bg-white border border-slate-200">
-                <span class="text-slate-500">Đáp án đúng:</span>
-                <strong class="block mt-0.5 text-emerald-700">${correctText}</strong>
+              <div class="p-2 rounded-xl bg-white border border-[#DCE7EC]">
+                <span class="text-slate-600">Đáp án đúng:</span>
+                <strong class="block mt-0.5 text-emerald-800">${correctText}</strong>
               </div>
             </div>
             ${q.explanation ? `<p class="text-xs text-slate-600 pt-1"><strong>Giải thích:</strong> ${q.explanation}</p>` : ''}
@@ -1267,7 +1274,6 @@
       startSession(state.currentMode, state.currentScopeKey);
     }
 
-    // --- Modals ---
     function openQuestionNavModal() {
       document.getElementById('modalNav').classList.remove('hidden');
     }
@@ -1299,7 +1305,6 @@
       document.getElementById('modalDialog').classList.add('hidden');
     }
 
-    // Khởi chạy ứng dụng
     window.addEventListener('DOMContentLoaded', () => {
       renderHome();
     });
